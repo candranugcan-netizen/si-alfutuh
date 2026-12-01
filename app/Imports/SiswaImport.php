@@ -54,6 +54,11 @@ class SiswaImport implements ToModel, WithHeadingRow
 
             // 4. Daftarkan Data Siswa (beserta nominal_spp)
             $tahunAjaran = TahunAjaran::aktif();
+            if ($tahunAjaran?->semester === 'Genap') {
+                $tahunAjaran = TahunAjaran::where('nama', $tahunAjaran->nama)
+                    ->where('semester', 'Ganjil')
+                    ->first();
+            }
 
             return new Siswa([
                 'kelas_id'      => $row['id_kelas'],

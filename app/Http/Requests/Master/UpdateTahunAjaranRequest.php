@@ -15,9 +15,8 @@ class UpdateTahunAjaranRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nama' => ['required', 'string', 'max:50'],
-            'tanggal_mulai' => ['required', 'date'],
-            'tanggal_selesai' => ['required', 'date', 'after:tanggal_mulai'],
+            'nama' => ['required', 'string', 'max:50', 'regex:/^\d{4}\/\d{4}$/'],
+            'semester' => ['required', 'in:Ganjil,Genap'],
         ];
     }
 
@@ -25,9 +24,8 @@ class UpdateTahunAjaranRequest extends FormRequest
     {
         return [
             'nama.required' => 'Nama Tahun Ajaran wajib diisi (Contoh: 2026/2027).',
-            'tanggal_mulai.required' => 'Tanggal mulai tahun ajaran wajib diisi.',
-            'tanggal_selesai.required' => 'Tanggal selesai tahun ajaran wajib diisi.',
-            'tanggal_selesai.after' => 'Tanggal selesai harus setelah tanggal mulai.',
+            'nama.regex' => 'Gunakan format tahun ajaran seperti 2026/2027.',
+            'semester.required' => 'Semester wajib dipilih.',
         ];
     }
 }

@@ -82,7 +82,7 @@ class EijazahController extends Controller
             ->where('keterangan', 'Lulus')
             ->latest()
             ->first();
-        $tahunAjarans = TahunAjaran::orderByDesc('tanggal_mulai')->orderByDesc('id')->get();
+        $tahunAjarans = TahunAjaran::where('semester', 'Genap')->orderByDesc('tanggal_mulai')->get();
         $tahunAjaranDefault = $record->tahun_ajaran_id ?? $riwayatLulus?->tahun_ajaran_id;
         $tahunLulusDefault = $record->tahun_lulus
             ?? $riwayatLulus?->tahunAjaran?->tanggal_selesai?->year
@@ -117,9 +117,15 @@ class EijazahController extends Controller
             'scan_ijazah.max' => 'Ukuran scan ijazah maksimal 10 MB.',
         ]);
 
+        $tahunAjaran = TahunAjaran::findOrFail($validated['tahun_ajaran_id']);
+        if ($tahunAjaran->semester !== 'Genap') {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'tahun_ajaran_id' => 'Data ijazah harus menggunakan tahun ajaran semester Genap.',
+            ]);
+        }
+
         $oldScanPath = $record->scan_path;
         $record->fill(collect($validated)->except('scan_ijazah')->all());
-        $tahunAjaran = TahunAjaran::findOrFail($validated['tahun_ajaran_id']);
         if ($tahunAjaran->tanggal_selesai) {
             $record->tahun_lulus = $tahunAjaran->tanggal_selesai->year;
         }

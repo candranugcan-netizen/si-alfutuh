@@ -28,13 +28,26 @@ class EraporController extends Controller
     public function index(Request $request)
     {
         $kelasList = Kelas::orderBy('nama_kelas', 'asc')->get();
-        $tahunAjaranList = TahunAjaran::orderBy('nama', 'desc')->get();
+        $tahunAjaranList = TahunAjaran::orderByDesc('tanggal_mulai')->get();
 
-        $tahunAktif = TahunAjaran::aktif() ?? $tahunAjaranList->first();
+        $tahunAktif = $request->filled('tahun_ajaran_id')
+            ? TahunAjaran::find($request->tahun_ajaran_id)
+            : TahunAjaran::aktif();
+        $tahunAktif ??= $tahunAjaranList->first();
 
         $kelasId = $request->kelas_id ?? ($kelasList->first()->id ?? null);
-        $tahunAjaranId = $request->tahun_ajaran_id ?? ($tahunAktif->id ?? null);
-        $semester = $request->semester ?? ($tahunAktif && in_array(strtoupper($tahunAktif->semester), ['1', 'GANJIL', 'I']) ? 'I' : 'II');
+        $semesterRequest = strtoupper((string) $request->semester);
+        if ($tahunAktif && $semesterRequest !== '') {
+            $semesterNama = in_array($semesterRequest, ['1', 'GANJIL', 'I'], true) ? 'Ganjil' : 'Genap';
+            if ($tahunAktif->semester !== $semesterNama) {
+                $tahunAktif = TahunAjaran::where('nama', $tahunAktif->nama)
+                    ->where('semester', $semesterNama)
+                    ->first() ?? $tahunAktif;
+            }
+        }
+
+        $tahunAjaranId = $tahunAktif?->id;
+        $semester = $tahunAktif && $tahunAktif->semester === 'Ganjil' ? 'I' : 'II';
 
         $siswaList = [];
         if ($kelasId) {
@@ -66,8 +79,22 @@ class EraporController extends Controller
      */
     public function edit(Request $request, $siswaId)
     {
-        $tahunAjaranId = $request->tahun_ajaran_id;
-        $semester = $request->semester;
+        $tahunAjaran = $request->filled('tahun_ajaran_id')
+            ? TahunAjaran::find($request->tahun_ajaran_id)
+            : TahunAjaran::aktif();
+        $semesterRequest = strtoupper((string) $request->semester);
+
+        if ($tahunAjaran && $semesterRequest !== '') {
+            $semesterNama = in_array($semesterRequest, ['1', 'GANJIL', 'I'], true) ? 'Ganjil' : 'Genap';
+            if ($tahunAjaran->semester !== $semesterNama) {
+                $tahunAjaran = TahunAjaran::where('nama', $tahunAjaran->nama)
+                    ->where('semester', $semesterNama)
+                    ->first() ?? $tahunAjaran;
+            }
+        }
+
+        $tahunAjaranId = $tahunAjaran?->id;
+        $semester = $tahunAjaran && $tahunAjaran->semester === 'Ganjil' ? 'I' : 'II';
 
         $erapor = $this->eraporService->getOrInitErapor($siswaId, $tahunAjaranId, $semester);
 
@@ -76,7 +103,7 @@ class EraporController extends Controller
             return $item->sub_kategori ?? 'Umum';
         }]);
 
-        $tahunAjaranList = TahunAjaran::orderBy('nama', 'desc')->get();
+        $tahunAjaranList = TahunAjaran::orderByDesc('tanggal_mulai')->get();
         $guruList = Guru::orderBy('nama_guru', 'asc')->get();
 
         return view('erapor.edit', compact('erapor', 'nilaiGrouped', 'tahunAjaranList', 'guruList'));

@@ -42,21 +42,13 @@
                 </div>
 
                 <div class="form-group mr-3 mb-2">
-                    <label class="mr-2 font-weight-bold">Tahun Ajaran:</label>
+                    <label class="mr-2 font-weight-bold">Tahun Ajaran / Semester:</label>
                     <select name="tahun_ajaran_id" class="form-control" required>
                         @foreach($tahunAjaranList as $ta)
                             <option value="{{ $ta->id }}" {{ $tahunAjaranId == $ta->id ? 'selected' : '' }}>
-                                {{ $ta->nama }} {{ $ta->is_active ? '(Aktif)' : '' }}
+                                {{ $ta->nama }} - {{ $ta->semester }} {{ $ta->is_active ? '(Aktif)' : '' }}
                             </option>
                         @endforeach
-                    </select>
-                </div>
-
-                <div class="form-group mr-3 mb-2">
-                    <label class="mr-2 font-weight-bold">Semester:</label>
-                    <select name="semester" class="form-control" required>
-                        <option value="I" {{ $semester == 'I' ? 'selected' : '' }}>Semester I (Ganjil)</option>
-                        <option value="II" {{ $semester == 'II' ? 'selected' : '' }}>Semester II (Genap)</option>
                     </select>
                 </div>
 

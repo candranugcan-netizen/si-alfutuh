@@ -15,23 +15,35 @@ class TahunAjaranTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_semester_and_active_status_follow_the_date_range(): void
+    public function test_semester_boundaries_follow_the_indonesian_school_calendar(): void
     {
-        $tahunAjaran = TahunAjaran::make([
+        $ganjil = TahunAjaran::make([
             'nama' => '2026/2027',
+            'semester' => 'Ganjil',
             'tanggal_mulai' => '2026-07-01',
+            'tanggal_selesai' => '2026-12-31',
+        ]);
+        $genap = TahunAjaran::make([
+            'nama' => '2026/2027',
+            'semester' => 'Genap',
+            'tanggal_mulai' => '2027-01-01',
             'tanggal_selesai' => '2027-06-30',
         ]);
 
         Carbon::setTestNow('2026-12-31');
-        $this->assertSame('Ganjil', $tahunAjaran->semester);
-        $this->assertTrue($tahunAjaran->is_active);
+        $this->assertSame('Ganjil', $ganjil->semester);
+        $this->assertTrue($ganjil->is_active);
+        $this->assertFalse($genap->is_active);
 
         Carbon::setTestNow('2027-01-01');
-        $this->assertSame('Genap', $tahunAjaran->semester);
-        $this->assertTrue($tahunAjaran->is_active);
+        $this->assertSame('Genap', $genap->semester);
+        $this->assertTrue($genap->is_active);
+        $this->assertFalse($ganjil->is_active);
+
+        Carbon::setTestNow('2027-06-30');
+        $this->assertTrue($genap->is_active);
 
         Carbon::setTestNow('2027-07-01');
-        $this->assertFalse($tahunAjaran->is_active);
+        $this->assertFalse($genap->is_active);
     }
 }

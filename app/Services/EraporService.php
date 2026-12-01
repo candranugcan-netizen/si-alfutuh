@@ -27,10 +27,18 @@ class EraporService
             $tahunAjaranId = $tahunAktif ? $tahunAktif->id : null;
         }
 
-        // Jika semester tidak ditentukan, ambil dari tahun ajaran aktif atau default 'II' (Genap)
-        if (!$semester) {
-            $tahunAktif = TahunAjaran::find($tahunAjaranId);
-            $semester = $tahunAktif && in_array(strtoupper($tahunAktif->semester), ['1', 'GANJIL', 'I']) ? 'I' : 'II';
+        $tahunAktif = TahunAjaran::find($tahunAjaranId);
+        if ($tahunAktif) {
+            $semesterTahunAjaran = $tahunAktif->semester === 'Ganjil' ? 'I' : 'II';
+            if ($semester && !in_array(strtoupper($semester), [$semesterTahunAjaran, $tahunAktif->semester], true)) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'semester' => 'Semester e-Rapor harus sesuai dengan semester tahun ajaran yang dipilih.',
+                ]);
+            }
+
+            $semester = $semesterTahunAjaran;
+        } elseif (!$semester) {
+            $semester = 'II';
         }
 
         $erapor = Erapor::firstOrNew([

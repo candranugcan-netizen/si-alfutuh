@@ -25,14 +25,22 @@
                         <label for="nama">Tahun Ajaran <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="nama" name="nama" value="{{ old('nama') }}" placeholder="Contoh: 2026/2027" required>
                     </div>
+                    <div class="form-group">
+                        <label for="semester">Semester <span class="text-danger">*</span></label>
+                        <select class="form-control" id="semester" name="semester" required>
+                            <option value="">-- Pilih Semester --</option>
+                            <option value="Ganjil" {{ old('semester') == 'Ganjil' ? 'selected' : '' }}>Ganjil</option>
+                            <option value="Genap" {{ old('semester') == 'Genap' ? 'selected' : '' }}>Genap</option>
+                        </select>
+                    </div>
                     <div class="form-row">
                         <div class="form-group col-md-6">
-                            <label for="tanggal_mulai">Tanggal Mulai <span class="text-danger">*</span></label>
-                            <input type="date" class="form-control" id="tanggal_mulai" name="tanggal_mulai" value="{{ old('tanggal_mulai') }}" required>
+                            <label for="tanggal_mulai">Tanggal Mulai</label>
+                            <input type="date" class="form-control" id="tanggal_mulai" readonly>
                         </div>
                         <div class="form-group col-md-6">
-                            <label for="tanggal_selesai">Tanggal Selesai <span class="text-danger">*</span></label>
-                            <input type="date" class="form-control" id="tanggal_selesai" name="tanggal_selesai" value="{{ old('tanggal_selesai') }}" required>
+                            <label for="tanggal_selesai">Tanggal Selesai</label>
+                            <input type="date" class="form-control" id="tanggal_selesai" readonly>
                         </div>
                     </div>
                     <hr>
@@ -44,3 +52,32 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    (() => {
+        const nama = document.getElementById('nama');
+        const semester = document.getElementById('semester');
+        const tanggalMulai = document.getElementById('tanggal_mulai');
+        const tanggalSelesai = document.getElementById('tanggal_selesai');
+
+        const updateRentang = () => {
+            const tahun = nama.value.match(/^(\d{4})\/(\d{4})$/);
+            if (!tahun || !semester.value) {
+                tanggalMulai.value = '';
+                tanggalSelesai.value = '';
+                return;
+            }
+
+            const ganjil = semester.value === 'Ganjil';
+            const tahunMulai = ganjil ? tahun[1] : tahun[2];
+            tanggalMulai.value = `${tahunMulai}-${ganjil ? '07-01' : '01-01'}`;
+            tanggalSelesai.value = `${tahunMulai}-${ganjil ? '12-31' : '06-30'}`;
+        };
+
+        nama.addEventListener('input', updateRentang);
+        semester.addEventListener('change', updateRentang);
+        updateRentang();
+    })();
+</script>
+@endpush

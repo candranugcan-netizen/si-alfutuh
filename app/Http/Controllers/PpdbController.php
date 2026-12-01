@@ -35,9 +35,9 @@ class PpdbController extends Controller
         ]);
 
         $tahunAjaran = TahunAjaran::aktif();
-        if (!$tahunAjaran) {
+        if (!$tahunAjaran || $tahunAjaran->semester !== 'Ganjil') {
             return back()->withInput()->withErrors([
-                'tahun_ajaran_id' => 'Pendaftaran belum dapat dilakukan karena tahun ajaran aktif belum diatur.',
+                'tahun_ajaran_id' => 'Pendaftaran siswa hanya dibuka pada semester Ganjil (1 Juli–31 Desember).',
             ]);
         }
 
@@ -147,9 +147,9 @@ class PpdbController extends Controller
             return back()->with('error', 'Data ini sudah diproses sebelumnya.');
         }
 
-        $tahunAjaran = $pendaftaran->tahunAjaran ?? TahunAjaran::aktif();
-        if (!$tahunAjaran) {
-            return back()->with('error', 'Tentukan tahun ajaran aktif sebelum menerima pendaftar.');
+        $tahunAjaranAktif = TahunAjaran::aktif();
+        if (!$tahunAjaranAktif || $tahunAjaranAktif->semester !== 'Ganjil') {
+            return back()->with('error', 'Penerimaan siswa hanya dapat diproses pada semester Ganjil yang sedang berjalan.');
         }
 
         // A. CEK & BUAT AKUN USERS (Berdasarkan Email)
@@ -210,11 +210,11 @@ class PpdbController extends Controller
         // D. MASUKKAN DATA KE TABEL SISWA (Presisi 100% dengan database)
         Siswa::create([
             'kelas_id' => $kelasId,
-            'tahun_ajaran_id' => $tahunAjaran->id,
+            'tahun_ajaran_id' => $tahunAjaranAktif->id,
             'orang_tua_id' => $profilOrtu->id,
             'nominal_spp' => 90000.00, // Standar SPP seperti di database
             'status_siswa' => 'Aktif',
-            'tahun_masuk' => $tahunAjaran->tanggal_mulai?->year ?? now()->year,
+            'tahun_masuk' => $tahunAjaranAktif->tanggal_mulai?->year ?? now()->year,
 
             // File Dokumen
             'foto_anak' => $pendaftaran->file_foto,

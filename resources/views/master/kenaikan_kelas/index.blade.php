@@ -77,10 +77,10 @@
                         <div class="row">
                             <div class="col-md-4 form-group">
                                 <label>Tahun Ajaran Saat Ini (Untuk Riwayat) <span class="text-danger">*</span></label>
-                                <select name="tahun_ajaran_id" class="form-control" required>
+                                <select name="tahun_ajaran_id" id="tahunAjaran" class="form-control" required>
                                     <option value="">-- Pilih Tahun Ajaran --</option>
                                     @foreach($tahunAjaranList as $ta)
-                                        <option value="{{ $ta->id }}" {{ old('tahun_ajaran_id', $tahunAjaranAktif?->id) == $ta->id ? 'selected' : '' }}>
+                                        <option value="{{ $ta->id }}" data-nama="{{ $ta->nama }}" data-semester="{{ $ta->semester }}" {{ old('tahun_ajaran_id', $tahunAjaranAktif?->id) == $ta->id ? 'selected' : '' }}>
                                             {{ $ta->nama }} ({{ $ta->semester }})
                                         </option>
                                     @endforeach
@@ -132,9 +132,15 @@
     // Otomatis menonaktifkan dropdown Kelas Tujuan jika memilih opsi "Lulus"
     document.getElementById('keterangan').addEventListener('change', function() {
         var kelasTujuan = document.getElementById('kelasTujuan');
+        var tahunAjaran = document.getElementById('tahunAjaran');
         if (this.value === 'Lulus') {
             kelasTujuan.value = '';
             kelasTujuan.disabled = true;
+            var selected = tahunAjaran.options[tahunAjaran.selectedIndex];
+            var genap = Array.from(tahunAjaran.options).find(function(option) {
+                return option.dataset.nama === selected.dataset.nama && option.dataset.semester === 'Genap';
+            });
+            if (genap) tahunAjaran.value = genap.value;
         } else {
             kelasTujuan.disabled = false;
         }

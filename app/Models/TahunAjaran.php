@@ -53,14 +53,13 @@ class TahunAjaran extends Model
         }
 
         $tanggal ??= Carbon::today();
-        $awalSemesterGenap = $this->tanggal_mulai->copy()->addMonths(6);
 
-        return $tanggal->lt($awalSemesterGenap) ? 'Ganjil' : 'Genap';
+        return $tanggal->month >= 7 ? 'Ganjil' : 'Genap';
     }
 
     public function getSemesterAttribute(?string $value): string
     {
-        return $this->semesterPada();
+        return $value ?? $this->semesterPada();
     }
 
     public function getIsActiveAttribute(mixed $value): bool

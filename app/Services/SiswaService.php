@@ -26,6 +26,11 @@ class SiswaService
                 ]);
             }
             $tahunAjaran = TahunAjaran::findOrFail($tahunAjaranId);
+            if ($tahunAjaran->semester !== 'Ganjil') {
+                throw ValidationException::withMessages([
+                    'tahun_ajaran_id' => 'Penerimaan siswa baru hanya menggunakan semester Ganjil.',
+                ]);
+            }
 
             // 1. Cek apakah akun Orang Tua dengan email ini sudah ada (fitur cerdas untuk kakak-adik)
             $user = User::where('email', $data['email_ortu'])->first();
@@ -150,6 +155,11 @@ class SiswaService
             ];
 
             $tahunAjaran = TahunAjaran::findOrFail($data['tahun_ajaran_id']);
+            if ($tahunAjaran->semester !== 'Ganjil') {
+                throw ValidationException::withMessages([
+                    'tahun_ajaran_id' => 'Tahun masuk siswa baru harus berada pada semester Ganjil.',
+                ]);
+            }
             $updateDataSiswa['tahun_masuk'] = $tahunAjaran->tanggal_mulai?->year ?? $siswa->tahun_masuk;
 
             // Gabungkan data teks dengan nama file dokumen baru (jika ada dokumen yang diunggah)

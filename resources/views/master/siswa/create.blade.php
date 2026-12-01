@@ -42,7 +42,7 @@
                             <option value="">-- Pilih Tahun Ajaran --</option>
                             @foreach($tahunAjarans as $tahunAjaran)
                                 <option value="{{ $tahunAjaran->id }}" {{ old('tahun_ajaran_id', $tahunAjaranAktif?->id) == $tahunAjaran->id ? 'selected' : '' }}>
-                                    {{ $tahunAjaran->nama }}
+                                    {{ $tahunAjaran->nama }} - Ganjil
                                 </option>
                             @endforeach
                         </select>

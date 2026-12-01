@@ -66,7 +66,7 @@ class SiswaController extends Controller
     {
         Gate::authorize('create', Siswa::class);
         $kelas = Kelas::all();
-        $tahunAjarans = TahunAjaran::orderByDesc('tanggal_mulai')->orderByDesc('id')->get();
+        $tahunAjarans = TahunAjaran::where('semester', 'Ganjil')->orderByDesc('tanggal_mulai')->get();
         $tahunAjaranAktif = TahunAjaran::aktif();
         return view('master.siswa.create', compact('kelas', 'tahunAjarans', 'tahunAjaranAktif'));
     }
@@ -82,7 +82,7 @@ class SiswaController extends Controller
     {
         Gate::authorize('update', $siswa);
         $kelas = Kelas::all();
-        $tahunAjarans = TahunAjaran::orderByDesc('tanggal_mulai')->orderByDesc('id')->get();
+        $tahunAjarans = TahunAjaran::where('semester', 'Ganjil')->orderByDesc('tanggal_mulai')->get();
         return view('master.siswa.edit', compact('siswa', 'kelas', 'tahunAjarans'));
     }
 

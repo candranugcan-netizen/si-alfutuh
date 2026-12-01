@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Models\Siswa;
 use App\Models\RiwayatKelas;
+use App\Models\TahunAjaran;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class KenaikanKelasService
 {
@@ -18,6 +20,18 @@ class KenaikanKelasService
             $keterangan = $data['keterangan'];
             $tahunAjaranId = $data['tahun_ajaran_id'];
             $kelasTujuanId = $data['kelas_tujuan_id'] ?? null;
+            $tahunAjaran = TahunAjaran::findOrFail($tahunAjaranId);
+            $semesterAktif = TahunAjaran::aktif();
+
+            if ($keterangan === 'Lulus' && (
+                $tahunAjaran->semester !== 'Genap'
+                || !$semesterAktif
+                || $semesterAktif->id !== $tahunAjaran->id
+            )) {
+                throw ValidationException::withMessages([
+                    'tahun_ajaran_id' => 'Kelulusan hanya dapat diproses pada semester Genap yang sedang berjalan (1 Januari–30 Juni).',
+                ]);
+            }
 
             foreach ($siswaIds as $siswaId) {
                 // Ambil data siswa saat ini (kunci baris agar tidak diedit proses lain / lockForUpdate)
