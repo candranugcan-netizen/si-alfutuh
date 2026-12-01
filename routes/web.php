@@ -26,6 +26,7 @@ use App\Http\Controllers\RuanganController;
 use App\Http\Controllers\PeminjamanBarangController;
 use App\Http\Controllers\KeuanganKomiteController;
 use App\Http\Controllers\EraporController;
+use App\Http\Controllers\Master\EijazahController;
 
 
 // Jalur tamu
@@ -221,6 +222,14 @@ Route::middleware('auth')->group(function () {
         Route::post('/{erapor}/indikator', [EraporController::class, 'tambahIndikator'])->name('tambahIndikator');
         Route::delete('/indikator/{nilaiId}', [EraporController::class, 'hapusIndikator'])->name('hapusIndikator');
         Route::post('/{erapor}/reset-indikator', [EraporController::class, 'resetIndikator'])->name('resetIndikator');
+    });
+
+    Route::middleware('role:Super Admin|Tata Usaha')->prefix('e-ijazah')->name('eijazah.')->group(function () {
+        Route::get('/', [EijazahController::class, 'index'])->name('index');
+        Route::get('/{siswa}/edit', [EijazahController::class, 'edit'])->name('edit');
+        Route::post('/{siswa}', [EijazahController::class, 'save'])->name('save');
+        Route::get('/{eijazah}/cetak', [EijazahController::class, 'cetak'])->name('cetak');
+        Route::get('/{eijazah}/scan', [EijazahController::class, 'unduhScan'])->name('unduh-scan');
     });
 
     Route::prefix('wali')->name('wali.')->middleware(['auth'])->group(function () {

@@ -156,6 +156,15 @@
 
     @endhasanyrole
 
+    @hasanyrole('Super Admin|Tata Usaha')
+    <li class="nav-item {{ request()->routeIs('eijazah.*') ? 'active' : '' }}">
+        <a class="nav-link" href="{{ route('eijazah.index') }}">
+            <i class="fas fa-fw fa-certificate"></i>
+            <span>E-Ijazah</span>
+        </a>
+    </li>
+    @endhasanyrole
+
     <hr class="sidebar-divider d-none d-md-block">
 
     <div class="text-center d-none d-md-inline">

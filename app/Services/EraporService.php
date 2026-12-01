@@ -23,7 +23,7 @@ class EraporService
 
         // Jika tahun ajaran tidak ditentukan, ambil yang sedang aktif atau yang terbaru
         if (!$tahunAjaranId) {
-            $tahunAktif = TahunAjaran::where('is_active', true)->first() ?? TahunAjaran::latest()->first();
+            $tahunAktif = TahunAjaran::aktif() ?? TahunAjaran::latest()->first();
             $tahunAjaranId = $tahunAktif ? $tahunAktif->id : null;
         }
 

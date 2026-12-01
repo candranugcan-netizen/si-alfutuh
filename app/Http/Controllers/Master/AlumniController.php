@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Siswa;
 use App\Models\RiwayatKelas;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Carbon;
 
 class AlumniController extends Controller
 {
@@ -25,18 +26,29 @@ class AlumniController extends Controller
         if ($tahunLulusFilter) {
             $query->whereHas('riwayatKelas', function ($q) use ($tahunLulusFilter) {
                 $q->where('keterangan', 'Lulus')
-                  ->whereYear('created_at', $tahunLulusFilter);
+                  ->where(function ($yearQuery) use ($tahunLulusFilter) {
+                      $yearQuery->whereHas('tahunAjaran', function ($tahunAjaranQuery) use ($tahunLulusFilter) {
+                          $tahunAjaranQuery->whereYear('tanggal_selesai', $tahunLulusFilter);
+                      })->orWhere(function ($legacyQuery) use ($tahunLulusFilter) {
+                          $legacyQuery->whereNull('tahun_ajaran_id')
+                              ->whereYear('created_at', $tahunLulusFilter);
+                      });
+                  });
             });
         }
 
         $alumniList = $query->orderBy('nama_siswa', 'asc')->get();
 
         // Ambil daftar tahun kelulusan yang unik dari tabel riwayat_kelas untuk dropdown filter
-        $daftarTahunLulus = RiwayatKelas::where('keterangan', 'Lulus')
-            ->selectRaw('YEAR(created_at) as tahun')
-            ->distinct()
-            ->orderBy('tahun', 'desc')
-            ->pluck('tahun');
+        $daftarTahunLulus = RiwayatKelas::with('tahunAjaran')
+            ->where('keterangan', 'Lulus')
+            ->get()
+            ->map(fn ($riwayat) => $riwayat->tahunAjaran?->tanggal_selesai?->year
+                ?? ($riwayat->tahun_ajaran_id ? null : Carbon::parse($riwayat->created_at)->year))
+            ->filter()
+            ->unique()
+            ->sortDesc()
+            ->values();
 
         return view('master.alumni.index', compact('alumniList', 'daftarTahunLulus', 'tahunLulusFilter'));
     }

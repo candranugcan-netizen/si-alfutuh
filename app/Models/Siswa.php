@@ -29,6 +29,11 @@ public function orangTua(): BelongsTo
         return $this->belongsTo(Kelas::class);
     }
 
+    public function tahunAjaranMasuk(): BelongsTo
+    {
+        return $this->belongsTo(TahunAjaran::class, 'tahun_ajaran_id');
+    }
+
     public function transaksi(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(Transaksi::class);
@@ -66,6 +71,11 @@ public function orangTua(): BelongsTo
     public function erapor()
     {
         return $this->hasMany(Erapor::class, 'siswa_id');
+    }
+
+    public function eIjazah()
+    {
+        return $this->hasOne(Eijazah::class, 'siswa_id');
     }
 
     public function absensi()

@@ -19,6 +19,9 @@
         </button>
     </div>
 @endif
+@if(session('error'))
+    <div class="alert alert-danger">{{ session('error') }}</div>
+@endif
 
 <div class="card shadow mb-4">
     <div class="card-header py-3">
@@ -31,6 +34,7 @@
                     <tr>
                         <th>No</th>
                         <th>Tahun Ajaran</th>
+                        <th>Rentang Tanggal</th>
                         <th>Semester</th>
                         <th>Status</th>
                         @can('create', App\Models\TahunAjaran::class)
@@ -43,6 +47,7 @@
                     <tr>
                         <td>{{ $key + 1 }}</td>
                         <td>{{ $ta->nama }}</td>
+                        <td>{{ $ta->tanggal_mulai?->format('d/m/Y') }} - {{ $ta->tanggal_selesai?->format('d/m/Y') }}</td>
                         <td>{{ $ta->semester }}</td>
                         <td>
                             @if($ta->is_active)

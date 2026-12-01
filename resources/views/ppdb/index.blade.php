@@ -199,6 +199,7 @@
                                             {{ \Carbon\Carbon::parse($item->tanggal_lahir)->format('d/m/Y') }}
                                             &bull; {{ $item->agama }}
                                         </div>
+                                        <div class="small text-muted">Tahun ajaran: {{ $item->tahunAjaran->nama ?? '-' }}</div>
                                     </div>
                                 </div>
                             </td>

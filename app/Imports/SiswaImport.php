@@ -4,6 +4,7 @@ namespace App\Imports;
 
 use App\Models\Siswa;
 use App\Models\OrangTua;
+use App\Models\TahunAjaran;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
@@ -52,8 +53,12 @@ class SiswaImport implements ToModel, WithHeadingRow
             }
 
             // 4. Daftarkan Data Siswa (beserta nominal_spp)
+            $tahunAjaran = TahunAjaran::aktif();
+
             return new Siswa([
                 'kelas_id'      => $row['id_kelas'],
+                'tahun_ajaran_id' => $tahunAjaran?->id,
+                'tahun_masuk'   => $tahunAjaran?->tanggal_mulai?->year,
                 'orang_tua_id'  => $orangTua->id,
                 'nis'           => $row['nis'] ?? null,
                 'nama_siswa'    => $row['nama_siswa'],

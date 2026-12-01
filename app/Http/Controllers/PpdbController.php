@@ -7,6 +7,7 @@ use App\Models\Siswa;
 use App\Models\User;
 use App\Models\OrangTua;
 use App\Models\Kelas;
+use App\Models\TahunAjaran;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\File;
@@ -32,6 +33,13 @@ class PpdbController extends Controller
             'file_akta' => 'required|mimes:pdf,jpg,jpeg,png|max:10240',
             'file_foto' => 'required|image|mimes:jpg,jpeg,png|max:10240',
         ]);
+
+        $tahunAjaran = TahunAjaran::aktif();
+        if (!$tahunAjaran) {
+            return back()->withInput()->withErrors([
+                'tahun_ajaran_id' => 'Pendaftaran belum dapat dilakukan karena tahun ajaran aktif belum diatur.',
+            ]);
+        }
 
         // FUNGSI KOMPRESI PINTAR UNTUK INTERVENTION IMAGE V3
         $prosesFile = function ($file, $prefix) {
@@ -80,6 +88,7 @@ class PpdbController extends Controller
         // Simpan Data
         PpdbPendaftaran::create(array_merge($request->except(['_token', 'file_kk', 'file_akta', 'file_foto']), [
             'no_pendaftaran' => $noPendaftaran,
+            'tahun_ajaran_id' => $tahunAjaran->id,
             'file_kk' => $fileKK,
             'file_akta' => $fileAkta,
             'file_foto' => $fileFoto,
@@ -94,7 +103,7 @@ class PpdbController extends Controller
 
     public function index(Request $request)
     {
-        $query = PpdbPendaftaran::query();
+        $query = PpdbPendaftaran::with('tahunAjaran');
 
         // Filter berdasarkan status
         if ($request->filled('status')) {
@@ -126,7 +135,7 @@ class PpdbController extends Controller
 
     public function show($id)
     {
-        $pendaftaran = PpdbPendaftaran::findOrFail($id);
+        $pendaftaran = PpdbPendaftaran::with('tahunAjaran')->findOrFail($id);
         return view('ppdb.show', compact('pendaftaran'));
     }
 
@@ -136,6 +145,11 @@ class PpdbController extends Controller
 
         if ($pendaftaran->status != 'Pending') {
             return back()->with('error', 'Data ini sudah diproses sebelumnya.');
+        }
+
+        $tahunAjaran = $pendaftaran->tahunAjaran ?? TahunAjaran::aktif();
+        if (!$tahunAjaran) {
+            return back()->with('error', 'Tentukan tahun ajaran aktif sebelum menerima pendaftar.');
         }
 
         // A. CEK & BUAT AKUN USERS (Berdasarkan Email)
@@ -196,10 +210,11 @@ class PpdbController extends Controller
         // D. MASUKKAN DATA KE TABEL SISWA (Presisi 100% dengan database)
         Siswa::create([
             'kelas_id' => $kelasId,
+            'tahun_ajaran_id' => $tahunAjaran->id,
             'orang_tua_id' => $profilOrtu->id,
             'nominal_spp' => 90000.00, // Standar SPP seperti di database
             'status_siswa' => 'Aktif',
-            'tahun_masuk' => date('Y'),
+            'tahun_masuk' => $tahunAjaran->tanggal_mulai?->year ?? now()->year,
 
             // File Dokumen
             'foto_anak' => $pendaftaran->file_foto,

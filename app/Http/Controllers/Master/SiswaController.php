@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Master;
 use App\Http\Controllers\Controller;
 use App\Models\Siswa;
 use App\Models\Kelas;
+use App\Models\TahunAjaran;
 use App\Http\Requests\Master\StoreSiswaRequest;
 use App\Http\Requests\Master\UpdateSiswaRequest;
 use App\Services\SiswaService;
@@ -31,7 +32,7 @@ class SiswaController extends Controller
         Gate::authorize('viewAny', Siswa::class);
 
         // Membuka query builder dengan Eager Loading relasi kelas dan orangTua
-        $query = Siswa::with(['kelas', 'orangTua']);
+        $query = Siswa::with(['kelas', 'orangTua', 'tahunAjaranMasuk']);
 
         // [FITUR BARU] 1. Jalankan Filter Berdasarkan Status Siswa
         if ($request->filled('status')) {
@@ -65,7 +66,9 @@ class SiswaController extends Controller
     {
         Gate::authorize('create', Siswa::class);
         $kelas = Kelas::all();
-        return view('master.siswa.create', compact('kelas'));
+        $tahunAjarans = TahunAjaran::orderByDesc('tanggal_mulai')->orderByDesc('id')->get();
+        $tahunAjaranAktif = TahunAjaran::aktif();
+        return view('master.siswa.create', compact('kelas', 'tahunAjarans', 'tahunAjaranAktif'));
     }
 
     public function store(StoreSiswaRequest $request)
@@ -79,7 +82,8 @@ class SiswaController extends Controller
     {
         Gate::authorize('update', $siswa);
         $kelas = Kelas::all();
-        return view('master.siswa.edit', compact('siswa', 'kelas'));
+        $tahunAjarans = TahunAjaran::orderByDesc('tanggal_mulai')->orderByDesc('id')->get();
+        return view('master.siswa.edit', compact('siswa', 'kelas', 'tahunAjarans'));
     }
 
     public function update(UpdateSiswaRequest $request, Siswa $siswa)

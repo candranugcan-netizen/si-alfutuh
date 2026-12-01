@@ -23,7 +23,8 @@ class KenaikanKelasController extends Controller
     {
         $kelasId = $request->kelas_id;
         $kelasList = Kelas::all();
-        $tahunAjaranList = TahunAjaran::all();
+        $tahunAjaranList = TahunAjaran::orderByDesc('tanggal_mulai')->orderByDesc('id')->get();
+        $tahunAjaranAktif = TahunAjaran::aktif();
 
         $siswaList = [];
         // Jika admin sudah memilih filter kelas, ambil siswa di kelas tersebut yang berstatus Aktif
@@ -34,7 +35,7 @@ class KenaikanKelasController extends Controller
                               ->get();
         }
 
-        return view('master.kenaikan_kelas.index', compact('kelasList', 'tahunAjaranList', 'siswaList', 'kelasId'));
+        return view('master.kenaikan_kelas.index', compact('kelasList', 'tahunAjaranList', 'tahunAjaranAktif', 'siswaList', 'kelasId'));
     }
 
     public function process(ProsesKenaikanKelasRequest $request)

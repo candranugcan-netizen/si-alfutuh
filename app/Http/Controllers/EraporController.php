@@ -30,7 +30,7 @@ class EraporController extends Controller
         $kelasList = Kelas::orderBy('nama_kelas', 'asc')->get();
         $tahunAjaranList = TahunAjaran::orderBy('nama', 'desc')->get();
 
-        $tahunAktif = TahunAjaran::where('is_active', true)->first() ?? $tahunAjaranList->first();
+        $tahunAktif = TahunAjaran::aktif() ?? $tahunAjaranList->first();
 
         $kelasId = $request->kelas_id ?? ($kelasList->first()->id ?? null);
         $tahunAjaranId = $request->tahun_ajaran_id ?? ($tahunAktif->id ?? null);

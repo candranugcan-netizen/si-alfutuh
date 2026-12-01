@@ -2,7 +2,9 @@
 
 namespace App\Console\Commands;
 
+use App\Models\TahunAjaran;
 use Illuminate\Console\Command;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
@@ -94,16 +96,28 @@ class MigrateOldDataCommand extends Command
         // 3. MIGRASI MEMORI -> AKTIVITAS KENANGAN
         $this->info('3. Memindahkan data Memori ke Aktivitas Kenangan...');
         $oldMemoris = DB::connection('mysql_old')->table('memori')->get();
+        $tahunAjaranAktif = TahunAjaran::aktif();
 
         foreach ($oldMemoris as $old) {
             $exists = DB::table('aktivitas_kenangan')->where('id', $old->id)->exists();
             if ($exists) continue;
 
+            $tanggalAktivitas = Carbon::parse($old->created_at ?? now());
+            $tahunAjaran = TahunAjaran::query()
+                ->whereDate('tanggal_mulai', '<=', $tanggalAktivitas->toDateString())
+                ->whereDate('tanggal_selesai', '>=', $tanggalAktivitas->toDateString())
+                ->first() ?? $tahunAjaranAktif;
+
+            if (!$tahunAjaran) {
+                $this->error('Buat tahun ajaran aktif sebelum memindahkan data aktivitas lama.');
+                return self::FAILURE;
+            }
+
             DB::table('aktivitas_kenangan')->insert([
                 'id' => $old->id,
                 'siswa_id' => $old->siswa_id,
-                'tahun_ajaran_id' => 1, // Default Tahun Ajaran pertama/aktif
-                'semester' => 'Ganjil',
+                'tahun_ajaran_id' => $tahunAjaran->id,
+                'semester' => $tahunAjaran->semesterPada($tanggalAktivitas),
                 'foto_aktivitas' => $old->foto ?? 'default.jpg',
                 'judul_aktivitas' => 'Arsip Sistem Lama',
                 'narasi_perkembangan' => $old->keterangan ?? '-',

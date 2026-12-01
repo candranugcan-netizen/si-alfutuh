@@ -16,17 +16,14 @@
                         <label for="nama">Tahun Ajaran</label>
                         <input type="text" class="form-control" id="nama" name="nama" value="{{ old('nama', $tahunAjaran->nama) }}" required>
                     </div>
-                    <div class="form-group">
-                        <label for="semester">Semester</label>
-                        <select class="form-control" id="semester" name="semester" required>
-                            <option value="Ganjil" {{ old('semester', $tahunAjaran->semester) == 'Ganjil' ? 'selected' : '' }}>Ganjil</option>
-                            <option value="Genap" {{ old('semester', $tahunAjaran->semester) == 'Genap' ? 'selected' : '' }}>Genap</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <div class="custom-control custom-checkbox">
-                            <input type="checkbox" class="custom-control-input" id="is_active" name="is_active" value="1" {{ $tahunAjaran->is_active ? 'checked' : '' }}>
-                            <label class="custom-control-label" for="is_active">Set Sebagai Semester Aktif saat ini</label>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label for="tanggal_mulai">Tanggal Mulai</label>
+                            <input type="date" class="form-control" id="tanggal_mulai" name="tanggal_mulai" value="{{ old('tanggal_mulai', $tahunAjaran->tanggal_mulai?->format('Y-m-d')) }}" required>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="tanggal_selesai">Tanggal Selesai</label>
+                            <input type="date" class="form-control" id="tanggal_selesai" name="tanggal_selesai" value="{{ old('tanggal_selesai', $tahunAjaran->tanggal_selesai?->format('Y-m-d')) }}" required>
                         </div>
                     </div>
                     <hr>

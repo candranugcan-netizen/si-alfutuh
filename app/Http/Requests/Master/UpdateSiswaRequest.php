@@ -14,6 +14,7 @@ class UpdateSiswaRequest extends FormRequest
 
         return [
             'kelas_id' => ['required', 'exists:kelas,id'],
+            'tahun_ajaran_id' => ['required', 'exists:tahun_ajarans,id'],
             'nama_siswa' => ['required', 'string', 'max:100'],
             'nis' => ['nullable', 'string', 'max:20', 'unique:siswa,nis,' . $siswa->id],
             'jenis_kelamin' => ['required', 'in:L,P'],

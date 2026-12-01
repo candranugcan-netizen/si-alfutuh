@@ -81,6 +81,7 @@
                         <i class="fas fa-calendar-alt mr-1"></i>
                         Didaftarkan: {{ \Carbon\Carbon::parse($pendaftaran->created_at)->translatedFormat('d F Y, H:i') }}
                     </div>
+                    <div class="text-muted small mt-1">Tahun ajaran: <strong>{{ $pendaftaran->tahunAjaran->nama ?? '-' }}</strong></div>
                 </div>
 
                 {{-- Tombol Aksi --}}

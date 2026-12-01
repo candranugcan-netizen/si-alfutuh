@@ -36,6 +36,17 @@
                             </select>
                         </div>
                     </div>
+                    <div class="form-group">
+                        <label>Tahun Ajaran Masuk <span class="text-danger">*</span></label>
+                        <select class="form-control" name="tahun_ajaran_id" required>
+                            <option value="">-- Pilih Tahun Ajaran --</option>
+                            @foreach($tahunAjarans as $tahunAjaran)
+                                <option value="{{ $tahunAjaran->id }}" {{ old('tahun_ajaran_id', $siswa->tahun_ajaran_id) == $tahunAjaran->id ? 'selected' : '' }}>
+                                    {{ $tahunAjaran->nama }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
                     <div class="row">
                         <div class="col-md-6 form-group">
                             <label>NIS</label>

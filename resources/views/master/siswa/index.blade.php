@@ -75,6 +75,7 @@
                         <th>Nama Siswa</th>
                         <th>L/P</th>
                         <th>Kelas</th>
+                        <th>Tahun Masuk</th>
                         <th>Nama Wali (Orang Tua)</th>
                         <th>Nominal SPP</th>
                         @can('create', App\Models\Siswa::class)
@@ -124,6 +125,7 @@
                                 {{ $s->kelas->nama_kelas ?? '-' }} ({{ $s->kelas->kelompok ?? '-' }})
                             @endif
                         </td>
+                        <td>{{ $s->tahunAjaranMasuk->nama ?? $s->tahun_masuk ?? '-' }}</td>
                         <td>{{ $s->orangTua->nama_wali ?? '-' }}</td>
                         <td>Rp {{ number_format($s->nominal_spp, 0, ',', '.') }}</td>
                         @can('create', App\Models\Siswa::class)

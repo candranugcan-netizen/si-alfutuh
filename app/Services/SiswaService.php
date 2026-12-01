@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Siswa;
 use App\Models\OrangTua;
+use App\Models\TahunAjaran;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -11,12 +12,21 @@ use Illuminate\Support\Facades\Hash;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Drivers\Gd\Driver;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class SiswaService
 {
     public function createSiswa(array $data)
     {
         return DB::transaction(function () use ($data) {
+            $tahunAjaranId = $data['tahun_ajaran_id'] ?? TahunAjaran::aktif()?->id;
+            if (!$tahunAjaranId) {
+                throw ValidationException::withMessages([
+                    'tahun_ajaran_id' => 'Buat rentang tahun ajaran aktif sebelum menambahkan siswa.',
+                ]);
+            }
+            $tahunAjaran = TahunAjaran::findOrFail($tahunAjaranId);
+
             // 1. Cek apakah akun Orang Tua dengan email ini sudah ada (fitur cerdas untuk kakak-adik)
             $user = User::where('email', $data['email_ortu'])->first();
 
@@ -42,6 +52,8 @@ class SiswaService
             // 3. Daftarkan data siswa (SIMPAN KE VARIABEL, JANGAN LANGSUNG RETURN)
             $siswa = Siswa::create([
                 'kelas_id' => $data['kelas_id'],
+                'tahun_ajaran_id' => $tahunAjaran->id,
+                'tahun_masuk' => $tahunAjaran->tanggal_mulai?->year ?? now()->year,
                 'orang_tua_id' => $orangTua->id,
                 'nis' => $data['nis'],
                 'nama_siswa' => $data['nama_siswa'],
@@ -127,6 +139,7 @@ class SiswaService
             // 2. Siapkan data teks utama untuk update data Siswa
             $updateDataSiswa = [
                 'kelas_id' => $data['kelas_id'],
+                'tahun_ajaran_id' => $data['tahun_ajaran_id'],
                 'nis' => $data['nis'],
                 'nama_siswa' => $data['nama_siswa'],
                 'jenis_kelamin' => $data['jenis_kelamin'],
@@ -135,6 +148,9 @@ class SiswaService
                 'nominal_spp' => $data['nominal_spp'],
                 'alamat' => $data['alamat'] ?? null,
             ];
+
+            $tahunAjaran = TahunAjaran::findOrFail($data['tahun_ajaran_id']);
+            $updateDataSiswa['tahun_masuk'] = $tahunAjaran->tanggal_mulai?->year ?? $siswa->tahun_masuk;
 
             // Gabungkan data teks dengan nama file dokumen baru (jika ada dokumen yang diunggah)
             if (!empty($dokumenYangDiupdate)) {

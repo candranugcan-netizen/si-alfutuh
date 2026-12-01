@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
 class PpdbPendaftaran extends Model
@@ -14,6 +15,11 @@ class PpdbPendaftaran extends Model
 
     // Mengizinkan semua kolom diisi selain ID
     protected $guarded = ['id'];
+
+    public function tahunAjaran(): BelongsTo
+    {
+        return $this->belongsTo(TahunAjaran::class, 'tahun_ajaran_id');
+    }
 
     /**
      * Dapatkan URL file dokumen PPDB atau Siswa

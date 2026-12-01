@@ -51,6 +51,18 @@ class TahunAjaranController extends Controller
 
     public function destroy(TahunAjaran $tahunAjaran)
     {
+        if (
+            $tahunAjaran->siswaMasuk()->exists()
+            || $tahunAjaran->pendaftaranPpdb()->exists()
+            || $tahunAjaran->riwayatKelas()->exists()
+            || $tahunAjaran->eIjazahs()->exists()
+            || $tahunAjaran->erapors()->exists()
+            || $tahunAjaran->aktivitasKenangan()->exists()
+        ) {
+            return redirect()->route('tahun-ajaran.index')
+                ->with('error', 'Tahun ajaran yang sudah dipakai data siswa atau akademik tidak dapat dihapus.');
+        }
+
         $tahunAjaran->delete();
         return redirect()->route('tahun-ajaran.index')->with('success', 'Tahun Ajaran berhasil dihapus.');
     }
