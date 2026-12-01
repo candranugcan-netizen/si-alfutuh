@@ -181,12 +181,12 @@
     @endif
 
     <div class="doc-title">LAPORAN PERKEMBANGAN ANAK</div>
-    <div class="doc-subtitle">RA ISLAM AL FUTUH TAHUN AJARAN {{ $erapor->tahunAjaran->nama ?? '2024/2025' }}</div>
+    <div class="doc-subtitle">MADRASAH RA AL FUTUH TAHUN AJARAN {{ $erapor->tahunAjaran->nama ?? '2024/2025' }}</div>
 
     <table class="info-header">
         <tr>
             <td width="15%" class="info-label">Nama RA</td>
-            <td width="35%" class="info-val">: RA ISLAM AL FUTUH</td>
+            <td width="35%" class="info-val">: MADRASAH RA AL FUTUH</td>
             <td width="15%" class="info-label">Kelas</td>
             <td width="35%" class="info-val">: {{ $erapor->siswa->kelas->nama_kelas ?? 'A' }}</td>
         </tr>

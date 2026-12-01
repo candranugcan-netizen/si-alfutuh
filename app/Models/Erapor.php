@@ -298,6 +298,14 @@ class Erapor extends Model
                     ['kode' => 'FQ 4', 'indikator' => 'Melakukan kegiatan urutan gerakan sholat'],
                 ]
             ],
+            [
+                'kategori_kode' => 'A',
+                'kategori_nama' => 'NILAI AGAMA DAN MORAL (NAM)',
+                'sub_kategori' => 'SIRAH NABAWIYAH (SN)',
+                'items' => [
+                    ['kode' => 'SN 1', 'indikator' => 'Mengenal kisah Nabi Muhammad SAW'],
+                ]
+            ],
 
             // B. FISIK MOTORIK
             [

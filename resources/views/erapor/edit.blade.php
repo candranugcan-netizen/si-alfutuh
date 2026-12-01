@@ -235,29 +235,17 @@
                                             </div>
                                         </div>
                                         <hr>
-                                        <h6 class="font-weight-bold text-gray-800 mb-3"><i class="fas fa-users mr-1"></i> Data Orang Tua</h6>
+                                        <h6 class="font-weight-bold text-gray-800 mb-3"><i class="fas fa-user mr-1"></i> Data Wali</h6>
                                         <div class="form-group row">
-                                            <label class="col-sm-4 col-form-label">Nama Ayah</label>
+                                            <label class="col-sm-4 col-form-label">Nama Wali</label>
                                             <div class="col-sm-8">
-                                                <input type="text" name="nama_ayah" class="form-control" value="{{ old('nama_ayah', $erapor->nama_ayah) }}">
+                                                <input type="text" name="nama_ayah" class="form-control" value="{{ old('nama_ayah', $erapor->siswa->nama_ayah ?? '') }}">
                                             </div>
                                         </div>
                                         <div class="form-group row">
-                                            <label class="col-sm-4 col-form-label">Agama Ayah</label>
+                                            <label class="col-sm-4 col-form-label">Agama Wali</label>
                                             <div class="col-sm-8">
-                                                <input type="text" name="agama_ayah" class="form-control" value="{{ old('agama_ayah', $erapor->agama_ayah ?? 'Islam') }}">
-                                            </div>
-                                        </div>
-                                        <div class="form-group row">
-                                            <label class="col-sm-4 col-form-label">Nama Ibu</label>
-                                            <div class="col-sm-8">
-                                                <input type="text" name="nama_ibu" class="form-control" value="{{ old('nama_ibu', $erapor->nama_ibu) }}">
-                                            </div>
-                                        </div>
-                                        <div class="form-group row">
-                                            <label class="col-sm-4 col-form-label">Agama Ibu</label>
-                                            <div class="col-sm-8">
-                                                <input type="text" name="agama_ibu" class="form-control" value="{{ old('agama_ibu', $erapor->agama_ibu ?? 'Islam') }}">
+                                                <input type="text" name="agama_ayah" class="form-control" value="{{ old('agama_ayah', $erapor->siswa->agama_ayah ?? '') }}">
                                             </div>
                                         </div>
                                     </div>
@@ -809,17 +797,18 @@
                             <option value="AKIDAH (AQ)">AKIDAH (AQ)</option>
                             <option value="AKHLAQ (AK)">AKHLAQ (AK)</option>
                             <option value="FIQIH (FQ)">FIQIH (FQ)</option>
+                            <option value="SIRAH NABAWIYAH (SN)">SIRAH NABAWIYAH (SN)</option>
                         </select>
                     </div>
 
                     <div class="form-group">
                         <label class="font-weight-bold small">Kode Indikator</label>
-                        <input type="text" name="kode" class="form-control" placeholder="Contoh: DQ 17 / MH 12 / DD 13 / 2.1.3" required>
+                        <input type="text" name="kode" class="form-control" placeholder="Contoh: DQ 17 / MH 12 / DD 13 / FQ 5 / SN 2" required>
                     </div>
 
                     <div class="form-group">
                         <label class="font-weight-bold small">Nama / Deskripsi Indikator</label>
-                        <textarea name="indikator" class="form-control" rows="3" placeholder="Tuliskan nama surah, hadits, doa, atau capaian anak..." required></textarea>
+                        <textarea name="indikator" class="form-control" rows="3" placeholder="Tuliskan nama surah, hadits, doa, kisah sirah, atau capaian anak..." required></textarea>
                     </div>
 
                     <div class="form-group">

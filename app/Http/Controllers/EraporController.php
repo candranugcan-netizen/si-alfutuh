@@ -412,7 +412,24 @@ class EraporController extends Controller
         $kategoriNama = $mapKategori[$validated['kategori_kode']] ?? 'LAINNYA';
         // Sub-kategori hanya berlaku untuk kategori A (Agama), selain itu dikosongkan
         $subKategori = ($validated['kategori_kode'] === 'A' && !empty($validated['sub_kategori'])) ? $validated['sub_kategori'] : null;
-        $maxUrutan = \App\Models\EraporNilai::where('erapor_id', $erapor->id)->max('urutan') ?? 0;
+        $nilaiQuery = \App\Models\EraporNilai::where('erapor_id', $erapor->id);
+        $maxUrutan = $nilaiQuery->max('urutan') ?? 0;
+        $urutanBaru = $maxUrutan + 1;
+
+        if ($subKategori === 'SIRAH NABAWIYAH (SN)') {
+            $sirahMaxUrutan = \App\Models\EraporNilai::where('erapor_id', $erapor->id)
+                ->where('sub_kategori', 'SIRAH NABAWIYAH (SN)')
+                ->max('urutan');
+            $fiqihMaxUrutan = \App\Models\EraporNilai::where('erapor_id', $erapor->id)
+                ->where('sub_kategori', 'FIQIH (FQ)')
+                ->max('urutan');
+            $posisiSisipan = $sirahMaxUrutan ?? $fiqihMaxUrutan ?? $maxUrutan;
+
+            \App\Models\EraporNilai::where('erapor_id', $erapor->id)
+                ->where('urutan', '>', $posisiSisipan)
+                ->increment('urutan');
+            $urutanBaru = $posisiSisipan + 1;
+        }
 
         \App\Models\EraporNilai::create([
             'erapor_id' => $erapor->id,
@@ -423,7 +440,7 @@ class EraporController extends Controller
             'indikator' => $validated['indikator'],
             'nilai' => $validated['nilai'],
             'is_selected' => true,
-            'urutan' => $maxUrutan + 1,
+            'urutan' => $urutanBaru,
         ]);
 
         return redirect()->back()->with('success', 'Indikator baru berhasil ditambahkan.');

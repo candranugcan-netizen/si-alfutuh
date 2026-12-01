@@ -94,14 +94,19 @@ class EraporService
      */
     public function ensureIndikatorDefaults(Erapor $erapor, bool $forceReset = false): void
     {
-        if (!$forceReset) {
-            $existingCount = EraporNilai::where('erapor_id', $erapor->id)->count();
-            if ($existingCount > 0) {
-                return;
-            }
-        } else {
+        if ($forceReset) {
             EraporNilai::where('erapor_id', $erapor->id)->delete();
         }
+
+        $existingRows = $forceReset
+            ? collect()
+            : EraporNilai::where('erapor_id', $erapor->id)
+                ->get(['kategori_kode', 'sub_kategori', 'kode']);
+        $hasExistingItems = $existingRows->isNotEmpty();
+        $existingItems = $existingRows->mapWithKeys(fn ($item) => [
+            ($item->kategori_kode ?? '') . '|' . ($item->sub_kategori ?? '') . '|' . $item->kode => true,
+        ])->all();
+        $newSirahIndicatorKey = 'A|SIRAH NABAWIYAH (SN)|SN 1';
 
         $siswa = $erapor->siswa ?? Siswa::with('kelas')->find($erapor->siswa_id);
         $kelompok = 'A';
@@ -119,6 +124,11 @@ class EraporService
 
         foreach ($catalog as $cat) {
             foreach ($cat['items'] as $item) {
+                $itemKey = $cat['kategori_kode'] . '|' . ($cat['sub_kategori'] ?? '') . '|' . $item['kode'];
+                if (isset($existingItems[$itemKey]) || ($hasExistingItems && $itemKey !== $newSirahIndicatorKey)) {
+                    continue;
+                }
+
                 $insertData[] = [
                     'erapor_id' => $erapor->id,
                     'kategori_kode' => $cat['kategori_kode'],
@@ -137,6 +147,55 @@ class EraporService
 
         if (!empty($insertData)) {
             EraporNilai::insert($insertData);
+        }
+
+        $this->placeSirahAfterFiqih($erapor);
+    }
+
+    private function placeSirahAfterFiqih(Erapor $erapor): void
+    {
+        $orderedRows = EraporNilai::where('erapor_id', $erapor->id)
+            ->orderBy('urutan')
+            ->orderBy('id')
+            ->get();
+        $sirahRows = $orderedRows->filter(fn ($item) => $item->sub_kategori === 'SIRAH NABAWIYAH (SN)')->values();
+
+        if ($sirahRows->isEmpty()) {
+            return;
+        }
+
+        $otherRows = $orderedRows->reject(fn ($item) => $item->sub_kategori === 'SIRAH NABAWIYAH (SN)')->values();
+        $fiqihIndex = null;
+        $lastAgamaIndex = null;
+        $firstNonAgamaIndex = null;
+
+        foreach ($otherRows as $index => $item) {
+            if ($item->kategori_kode === 'A') {
+                $lastAgamaIndex = $index;
+            } elseif ($firstNonAgamaIndex === null) {
+                $firstNonAgamaIndex = $index;
+            }
+
+            if ($item->sub_kategori === 'FIQIH (FQ)') {
+                $fiqihIndex = $index;
+            }
+        }
+
+        $insertAfterIndex = $fiqihIndex ?? $lastAgamaIndex ?? (($firstNonAgamaIndex ?? 0) - 1);
+        $sirahPositionedRows = $otherRows->take($insertAfterIndex + 1)
+            ->concat($sirahRows)
+            ->concat($otherRows->slice($insertAfterIndex + 1))
+            ->values();
+
+        if ($orderedRows->modelKeys() === $sirahPositionedRows->modelKeys()) {
+            return;
+        }
+
+        foreach ($sirahPositionedRows as $index => $item) {
+            $urutan = $index + 1;
+            if ($item->urutan !== $urutan) {
+                EraporNilai::whereKey($item->id)->update(['urutan' => $urutan]);
+            }
         }
     }
 

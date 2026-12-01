@@ -76,42 +76,36 @@ Route::get('/dokumen/download', function (\Illuminate\Http\Request $request) {
 })->name('dokumen.download')->middleware('auth');
 
 
-Route::get('/rahasia-seed-role', function () {
-    if (request('key') !== 'alfutuh123') { // Proteksi parameter rahasia
+Route::post('/migrate-database-rahasia', function (\Illuminate\Http\Request $request) {
+    $migrationKey = config('services.database_migration_key');
+    $providedKey = $request->header('X-Database-Migration-Key');
+
+    if (!is_string($migrationKey) || $migrationKey === '' || !is_string($providedKey) || !hash_equals($migrationKey, $providedKey)) {
         abort(403, 'Akses ditolak.');
     }
 
     try {
-        Artisan::call('db:seed', [
-            '--class' => 'RolePermissionSeeder',
-            '--force' => true,
-        ]);
-
-        return 'RolePermissionSeeder berhasil dijalankan!';
-    } catch (\Exception $e) {
-        return 'Gagal menjalankan seeder: ' . $e->getMessage();
-    }
-});
-
-Route::get('/migrate-database-rahasia', function() {
-    try {
-        // Tingkatkan batas waktu dan memori (untuk mengatasi timeout)
         ini_set('max_execution_time', 300);
         ini_set('memory_limit', '256M');
 
-        // Eksekusi migrasi
-        Artisan::call('migrate', ['--force' => true]);
-
-        // Ambil pesan keberhasilan dari Artisan
+        $exitCode = Artisan::call('migrate', [
+            '--force' => true,
+            '--isolated' => true,
+        ]);
         $output = Artisan::output();
 
-        return '<h1>Migrasi Berhasil!</h1><pre>' . $output . '</pre>';
+        return response()->json([
+            'exit_code' => $exitCode,
+            'output' => $output,
+        ], $exitCode === 0 ? 200 : 500);
+    } catch (\Throwable $e) {
+        report($e);
 
-    } catch (\Exception $e) {
-        // Jika error, tampilkan detail masalahnya
-        return '<h1>Migrasi Gagal</h1><p>Pesan Error:</p><pre>' . $e->getMessage() . '</pre>';
+        return response()->json([
+            'message' => 'Migrasi gagal. Periksa log aplikasi untuk detail.',
+        ], 500);
     }
-});
+})->middleware(['auth', 'role:Super Admin', 'throttle:3,1'])->name('ops.database.migrate');
 // Rute untuk tamu (belum login)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');

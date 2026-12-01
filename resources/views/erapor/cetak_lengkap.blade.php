@@ -260,14 +260,14 @@
 
         <div class="cover-title">
             LAPORAN PERKEMBANGAN PESERTA DIDIK<br>
-            SEKOLAH RA ISLAM AL FUTUH
+            MADRASAH RA AL FUTUH
         </div>
 
         <table class="cover-school-info">
             <tr>
                 <td width="28%" class="font-weight-bold">Nama Sekolah</td>
                 <td width="3%">:</td>
-                <td width="69%">RA ISLAM AL FUTUH</td>
+                <td width="69%">MADRASAH RA AL FUTUH</td>
             </tr>
             <tr>
                 <td class="font-weight-bold">Alamat</td>
@@ -392,30 +392,17 @@
             <td>{{ (!empty($erapor->alamat) && $erapor->alamat !== 'Klepu RT 4 RW 4 Rejosari Semin Gunungkidul') ? $erapor->alamat : ($erapor->siswa->alamat ?: ($erapor->alamat ?: 'Klepu RT 4 RW 4 Rejosari Semin Gunungkidul')) }}</td>
         </tr>
         <tr>
-            <td colspan="3" style="padding-top: 15px; font-weight: bold; color: #1b4332;">Nama Orang Tua:</td>
+            <td colspan="3" style="padding-top: 15px; font-weight: bold; color: #1b4332;">Data Wali:</td>
         </tr>
         <tr>
-            <td style="padding-left: 20px;">a. Ayah</td>
+            <td style="padding-left: 20px;">Nama Wali</td>
             <td>:</td>
-            <td>{{ $erapor->nama_ayah ?? ($erapor->siswa->nama_ayah ?? '-') }}</td>
+            <td>{{ $erapor->siswa->nama_ayah ?? '-' }}</td>
         </tr>
         <tr>
-            <td style="padding-left: 20px;">b. Ibu</td>
+            <td style="padding-left: 20px;">Agama Wali</td>
             <td>:</td>
-            <td>{{ $erapor->nama_ibu ?? ($erapor->siswa->nama_ibu ?? '-') }}</td>
-        </tr>
-        <tr>
-            <td colspan="3" style="padding-top: 10px; font-weight: bold; color: #1b4332;">Agama Orang Tua:</td>
-        </tr>
-        <tr>
-            <td style="padding-left: 20px;">a. Ayah</td>
-            <td>:</td>
-            <td>{{ $erapor->agama_ayah ?? 'Islam' }}</td>
-        </tr>
-        <tr>
-            <td style="padding-left: 20px;">b. Ibu</td>
-            <td>:</td>
-            <td>{{ $erapor->agama_ibu ?? 'Islam' }}</td>
+            <td>{{ $erapor->siswa->agama_ayah ?? 'Islam' }}</td>
         </tr>
     </table>
 

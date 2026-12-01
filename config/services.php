@@ -35,4 +35,6 @@ return [
         ],
     ],
 
+    'database_migration_key' => env('DB_MIGRATION_KEY'),
+
 ];
