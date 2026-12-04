@@ -531,9 +531,20 @@
         </tbody>
     </table>
 
-    <div class="content-block" style="border: 1px solid #333; padding: 10px; margin-top: 15px; min-height: 50px;">
+    <div class="content-block" style="border: 1px solid #333; padding: 10px; margin-top: 15px; min-height: 50px; page-break-inside: avoid;">
         <div class="font-weight-bold" style="margin-bottom: 5px;">CATATAN:</div>
         <div>{{ $erapor->catatan_guru ?? 'Ananda berkembang sangat baik sesuai tahap usianya. Pertahankan semangat belajar dan akhlaq mulianya.' }}</div>
+    </div>
+
+    <div class="content-block" style="border: 1px solid #333; padding: 10px; margin-top: 12px; min-height: 65px; page-break-inside: avoid;">
+        <div class="font-weight-bold" style="margin-bottom: 6px;">UMPAN BALIK ORANG TUA / WALI:</div>
+        @if(!empty(trim($erapor->umpan_balik_ortu ?? '')))
+            <div>{!! nl2br(e($erapor->umpan_balik_ortu)) !!}</div>
+        @else
+            <div style="border-bottom: 1px dotted #888; height: 20px; margin-bottom: 4px;"></div>
+            <div style="border-bottom: 1px dotted #888; height: 20px; margin-bottom: 4px;"></div>
+            <div style="border-bottom: 1px dotted #888; height: 20px;"></div>
+        @endif
     </div>
 
     <table class="ttd-table" style="margin-top: 25px;">

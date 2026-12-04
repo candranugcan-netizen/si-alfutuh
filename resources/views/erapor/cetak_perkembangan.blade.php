@@ -337,10 +337,21 @@
     </table>
 
     @if($erapor->catatan_guru)
-        <div style="border: 1px solid #333; padding: 6px 10px; margin-bottom: 12px; font-size: 10px; background-color: #fdfdfd;">
+        <div style="border: 1px solid #333; padding: 6px 10px; margin-bottom: 12px; font-size: 10px; background-color: #fdfdfd; page-break-inside: avoid;">
             <strong>Catatan Guru:</strong> {{ $erapor->catatan_guru }}
         </div>
     @endif
+
+    <div style="border: 1px solid #333; padding: 8px 10px; margin-bottom: 12px; font-size: 10px; background-color: #fdfdfd; min-height: 55px; page-break-inside: avoid;">
+        <div style="font-weight: bold; margin-bottom: 5px;">Umpan Balik Orang Tua / Wali:</div>
+        @if(!empty(trim($erapor->umpan_balik_ortu ?? '')))
+            <div>{!! nl2br(e($erapor->umpan_balik_ortu)) !!}</div>
+        @else
+            <div style="border-bottom: 1px dotted #888; height: 18px; margin-bottom: 4px;"></div>
+            <div style="border-bottom: 1px dotted #888; height: 18px; margin-bottom: 4px;"></div>
+            <div style="border-bottom: 1px dotted #888; height: 18px;"></div>
+        @endif
+    </div>
 
     <!-- TANDA TANGAN 3 PIHAK -->
     <table class="ttd-table">

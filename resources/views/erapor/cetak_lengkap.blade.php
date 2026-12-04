@@ -524,7 +524,7 @@
         <table class="element-body-table">
             <tr>
                 <td class="element-text-col">
-                    {!! nl2br(e($erapor->narasi_jati_diri ?? 'Ananda menunjukkan perkembangan yang baik dalam nilai karakter Cinta Diri Sendiri dan Sesama. Ananda terbiasa bertanggung jawab menyelesaikan kegiatan sampai tuntas dan merapikan mainan ke tempat semula. Ananda memiliki kepedulian yang tinggi dan suka membantu teman-temannya di kelas.')) !!}
+                    {!! nl2br(e($erapor->narasi_jati_diri_display)) !!}
                 </td>
                 <td class="element-photo-col">
                     @if(!empty($fotoMap['foto_jati_diri_1']))
@@ -546,7 +546,7 @@
         <table class="element-body-table">
             <tr>
                 <td class="element-text-col">
-                    {!! nl2br(e($erapor->narasi_literasi_steam ?? 'Alhamdulillah Ananda sudah menunjukkan perkembangan yang sangat baik dalam elemen Dasar-dasar Literasi, Matematika, Sains, Teknologi, Rekayasa, dan Seni. Ananda mampu mengenali bentuk, menyusun huruf A-Z, dan membuat karya dengan media loose parts secara kreatif (misal: membuat figura taman bunga). Semangat belajar ananda tampak kuat saat observasi lingkungan.')) !!}
+                    {!! nl2br(e($erapor->narasi_literasi_steam_display)) !!}
                 </td>
                 <td class="element-photo-col">
                     @if(!empty($fotoMap['foto_literasi_steam_1']))
@@ -571,7 +571,7 @@
                             Tema: {{ $erapor->tema_projek }}
                         </div>
                     @endif
-                    {!! nl2br(e($erapor->narasi_projek ?? 'Dalam kegiatan kokurikuler melalui Pembelajaran Berbasis Projek dengan tema "Aku Cinta Indonesia" dan "Gigiku Sehat", ananda menunjukkan keaktifan, fokus, dan kerja sama yang sangat membanggakan dalam menyelesaikan setiap tahapan projek bersama bunda dan teman-temannya.')) !!}
+                    {!! nl2br(e($erapor->narasi_projek_display)) !!}
                 </td>
                 <td class="element-photo-col">
                     @if(!empty($fotoMap['foto_projek_1']))
@@ -668,9 +668,20 @@
         </tbody>
     </table>
 
-    <div class="content-block" style="border: 1px solid #333; padding: 10px; margin-top: 15px; min-height: 50px;">
+    <div class="content-block" style="border: 1px solid #333; padding: 10px; margin-top: 15px; min-height: 50px; page-break-inside: avoid;">
         <div class="font-weight-bold" style="margin-bottom: 5px;">CATATAN:</div>
         <div>{{ $erapor->catatan_guru ?? 'Ananda berkembang sangat baik sesuai tahap usianya. Pertahankan semangat belajar dan akhlaq mulianya.' }}</div>
+    </div>
+
+    <div class="content-block" style="border: 1px solid #333; padding: 10px; margin-top: 12px; min-height: 65px; page-break-inside: avoid;">
+        <div class="font-weight-bold" style="margin-bottom: 6px;">UMPAN BALIK ORANG TUA / WALI:</div>
+        @if(!empty(trim($erapor->umpan_balik_ortu ?? '')))
+            <div>{!! nl2br(e($erapor->umpan_balik_ortu)) !!}</div>
+        @else
+            <div style="border-bottom: 1px dotted #888; height: 20px; margin-bottom: 4px;"></div>
+            <div style="border-bottom: 1px dotted #888; height: 20px; margin-bottom: 4px;"></div>
+            <div style="border-bottom: 1px dotted #888; height: 20px;"></div>
+        @endif
     </div>
 
     <!-- TANDA TANGAN 3 PIHAK LENGKAP -->
