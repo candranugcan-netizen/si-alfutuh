@@ -97,9 +97,7 @@ class EraporController extends Controller
                 'nama_guru_kelas' => 'nullable|string|max:150',
                 'nip_guru_kelas' => 'nullable|string|max:50',
 
-                // Biodata siswa di rapor (alamat & data wali dikunci mengikuti data siswa)
-                'agama' => 'nullable|string|max:30',
-                'anak_ke' => 'nullable|string|max:20',
+                // Biodata siswa di rapor dikunci mengikuti data siswa
 
                 // Fisik & Kesehatan
                 'status_gizi' => 'nullable|string',
@@ -156,9 +154,11 @@ class EraporController extends Controller
                 ? $validatedData['nama_guru_kelas'] 
                 : ($erapor->nama_guru_kelas ?: 'Guru Kelas');
 
-            // Kunci alamat & data wali selalu mengikuti data master siswa
+            // Kunci seluruh biodata siswa e-Rapor agar selalu mengikuti data master siswa
             $erapor->loadMissing('siswa.orangTua');
             if ($erapor->siswa) {
+                $validatedData['agama'] = $erapor->siswa->agama ?? 'Islam';
+                $validatedData['anak_ke'] = $erapor->siswa->anak_ke ?? '1';
                 $validatedData['alamat'] = $erapor->siswa->alamat ?? '';
                 $validatedData['nama_ayah'] = $erapor->siswa->nama_ayah ?? ($erapor->siswa->orangTua->nama_wali ?? '-');
                 $validatedData['agama_ayah'] = $erapor->siswa->agama_ayah ?? 'Islam';
@@ -257,12 +257,21 @@ class EraporController extends Controller
         if ($fullPath && file_exists($fullPath)) {
             $ext = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION));
             if ($ext === 'webp') {
-                // DomPDF tidak mendukung WebP secara native; konversi ke JPEG agar selalu tercetak di PDF
+                // DomPDF tidak selalu mendukung WebP; konversi & perkecil ke JPEG agar ringan dan pasti tercetak
+                try {
+                    $manager = new \Intervention\Image\ImageManager(new \Intervention\Image\Drivers\Gd\Driver());
+                    $img = $manager->read($fullPath);
+                    $img->scaleDown(width: 600);
+                    $encoded = $img->toJpeg(80);
+                    return 'data:image/jpeg;base64,' . base64_encode((string) $encoded);
+                } catch (\Throwable $e) {
+                    \Log::warning('Intervention gagal konversi webp ke jpeg: ' . $e->getMessage());
+                }
                 if (function_exists('imagecreatefromwebp')) {
                     $im = @imagecreatefromwebp($fullPath);
                     if ($im) {
                         ob_start();
-                        imagejpeg($im, null, 85);
+                        imagejpeg($im, null, 80);
                         $jpegData = ob_get_clean();
                         imagedestroy($im);
                         if ($jpegData !== false) {
@@ -270,17 +279,19 @@ class EraporController extends Controller
                         }
                     }
                 }
-                try {
-                    $manager = new \Intervention\Image\ImageManager(new \Intervention\Image\Drivers\Gd\Driver());
-                    $encoded = $manager->read($fullPath)->toJpeg(85);
-                    return 'data:image/jpeg;base64,' . base64_encode((string) $encoded);
-                } catch (\Throwable $e) {
-                    \Log::warning('Gagal konversi webp ke jpeg untuk PDF: ' . $e->getMessage());
-                }
                 $mime = 'image/webp';
             } elseif ($ext === 'svg') {
                 $mime = 'image/svg+xml';
             } elseif (in_array($ext, ['jpg', 'jpeg'])) {
+                try {
+                    $manager = new \Intervention\Image\ImageManager(new \Intervention\Image\Drivers\Gd\Driver());
+                    $img = $manager->read($fullPath);
+                    $img->scaleDown(width: 600);
+                    $encoded = $img->toJpeg(80);
+                    return 'data:image/jpeg;base64,' . base64_encode((string) $encoded);
+                } catch (\Throwable $e) {
+                    // Fallback ke pembacaan file mentah
+                }
                 $mime = 'image/jpeg';
             } elseif ($ext === 'png') {
                 $mime = 'image/png';

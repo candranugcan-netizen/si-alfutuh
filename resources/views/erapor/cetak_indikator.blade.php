@@ -337,12 +337,12 @@
         <tr>
             <td>Agama</td>
             <td>:</td>
-            <td>{{ $erapor->agama ?? 'Islam' }}</td>
+            <td>{{ $erapor->siswa->agama ?? ($erapor->agama ?? 'Islam') }}</td>
         </tr>
         <tr>
             <td>Anak ke</td>
             <td>:</td>
-            <td>{{ $erapor->anak_ke ?? '1' }}</td>
+            <td>{{ $erapor->siswa->anak_ke ?? ($erapor->anak_ke ?? '1') }}</td>
         </tr>
         <tr>
             <td>Alamat</td>

@@ -98,11 +98,9 @@
         .element-photo-col img {
             width: 135px;
             height: auto;
-            max-height: 150px;
-            object-fit: cover;
-            border-radius: 4px;
+            display: block;
+            margin: 0 auto 6px auto;
             border: 1px solid #bbb;
-            margin-bottom: 5px;
         }
         .arabic-inline {
             font-size: 13px;

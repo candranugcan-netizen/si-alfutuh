@@ -214,13 +214,13 @@
                                         <div class="form-group row">
                                             <label class="col-sm-4 col-form-label font-weight-bold">Agama</label>
                                             <div class="col-sm-8">
-                                                <input type="text" name="agama" class="form-control" value="{{ old('agama', $erapor->agama ?? 'Islam') }}">
+                                                <input type="text" class="form-control bg-white" value="{{ $erapor->siswa->agama ?? 'Islam' }}" readonly>
                                             </div>
                                         </div>
                                         <div class="form-group row">
                                             <label class="col-sm-4 col-form-label font-weight-bold">Anak ke-</label>
                                             <div class="col-sm-8">
-                                                <input type="text" name="anak_ke" class="form-control" placeholder="Contoh: 3 (tiga)" value="{{ old('anak_ke', $erapor->anak_ke) }}">
+                                                <input type="text" class="form-control bg-white" value="{{ $erapor->siswa->anak_ke ?? '-' }}" readonly>
                                             </div>
                                         </div>
                                         <div class="form-group row">

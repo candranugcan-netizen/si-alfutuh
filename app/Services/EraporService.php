@@ -75,13 +75,15 @@ class EraporService
             $erapor->status = 'Draft';
             $erapor->save();
         } else {
-            // Kunci & sinkronkan kolom alamat dan data wali mengikuti Data Siswa
+            // Kunci & sinkronkan seluruh biodata siswa e-Rapor mengikuti Data Siswa
+            $erapor->agama = $siswa->agama ?? 'Islam';
+            $erapor->anak_ke = $siswa->anak_ke ?? '1';
             $erapor->alamat = $siswa->alamat ?? '';
             $erapor->nama_ayah = $siswa->nama_ayah ?? ($siswa->orangTua->nama_wali ?? '-');
             $erapor->agama_ayah = $siswa->agama_ayah ?? 'Islam';
             $erapor->nama_ibu = $siswa->nama_ibu ?? '-';
             $erapor->agama_ibu = $siswa->agama_ibu ?? 'Islam';
-            if ($erapor->isDirty(['alamat', 'nama_ayah', 'agama_ayah', 'nama_ibu', 'agama_ibu'])) {
+            if ($erapor->isDirty(['agama', 'anak_ke', 'alamat', 'nama_ayah', 'agama_ayah', 'nama_ibu', 'agama_ibu'])) {
                 $erapor->save();
             }
         }
@@ -222,11 +224,11 @@ class EraporService
             foreach ($fotoFields as $field) {
                 if (isset($files[$field]) && $files[$field]->isValid()) {
                     $file = $files[$field];
-                    $filename = 'erapor_' . $field . '_' . time() . '_' . uniqid() . '.jpg';
+                    $filename = 'erapor_' . $field . '_' . time() . '_' . uniqid() . '.webp';
 
                     $img = $manager->read($file);
                     $img->scale(width: 1200);
-                    $encoded = $img->toJpeg(85);
+                    $encoded = $img->toWebp(82);
 
                     Storage::disk('public')->put('erapor_foto/' . $filename, $encoded);
 
@@ -267,18 +269,6 @@ class EraporService
                     EraporNilai::where('erapor_id', $erapor->id)
                         ->whereIn('id', $selectedIds)
                         ->update(['is_selected' => true]);
-                }
-            }
-
-            // Update data agama & anak_ke ke master siswa jika diisi (alamat & data wali dikunci mengikuti data siswa)
-            if ($erapor->siswa) {
-                $siswa = $erapor->siswa;
-                $updateSiswa = [];
-                if (!empty($data['agama'])) $updateSiswa['agama'] = $data['agama'];
-                if (!empty($data['anak_ke'])) $updateSiswa['anak_ke'] = $data['anak_ke'];
-
-                if (!empty($updateSiswa)) {
-                    $siswa->update($updateSiswa);
                 }
             }
 

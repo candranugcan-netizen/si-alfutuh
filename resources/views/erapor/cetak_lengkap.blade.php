@@ -196,11 +196,9 @@
         .element-photo-col img {
             width: 135px;
             height: auto;
-            max-height: 140px;
-            object-fit: cover;
-            border-radius: 4px;
+            display: block;
+            margin: 0 auto 6px auto;
             border: 1px solid #bbb;
-            margin-bottom: 5px;
         }
 
         /* Tanda Tangan */
@@ -379,12 +377,12 @@
         <tr>
             <td>Agama</td>
             <td>:</td>
-            <td>{{ $erapor->agama ?? 'Islam' }}</td>
+            <td>{{ $erapor->siswa->agama ?? ($erapor->agama ?? 'Islam') }}</td>
         </tr>
         <tr>
             <td>Anak ke</td>
             <td>:</td>
-            <td>{{ $erapor->anak_ke ?? '1' }}</td>
+            <td>{{ $erapor->siswa->anak_ke ?? ($erapor->anak_ke ?? '1') }}</td>
         </tr>
         <tr>
             <td>Alamat</td>
