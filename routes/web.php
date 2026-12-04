@@ -110,7 +110,7 @@ Route::post('/migrate-database-rahasia', function (\Illuminate\Http\Request $req
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
-});
+});  
 
 // Rute untuk user (sudah login)
 Route::middleware('auth')->group(function () {
