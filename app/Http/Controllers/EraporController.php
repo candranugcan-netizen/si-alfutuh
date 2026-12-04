@@ -320,19 +320,6 @@ class EraporController extends Controller
     }
 
     /**
-     * Tampilkan file foto e-Rapor dari path fisik yang sama dengan cetak PDF
-     */
-    public function showFoto(string $filename)
-    {
-        $path = self::getFotoPath($filename);
-        if (!$path) {
-            abort(404);
-        }
-
-        return response()->file($path);
-    }
-
-    /**
      * Cetak e-Rapor Indikator Sesuai Lampiran 3 (Cover, Visi Misi, Data Siswa, Tabel Indikator, Kesehatan Fisik, Absensi, Ttd)
      */
     public function cetakIndikator(Erapor $erapor, Request $request)
