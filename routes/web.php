@@ -222,7 +222,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/cetak-indikator/{erapor}', [EraporController::class, 'cetakIndikator'])->name('cetakIndikator');
         Route::get('/cetak-perkembangan/{erapor}', [EraporController::class, 'cetakLaporanPerkembangan'])->name('cetakPerkembangan');
         Route::get('/cetak-lengkap/{erapor}', [EraporController::class, 'cetakLengkap'])->name('cetakLengkap');
-        Route::get('/foto/{filename}', [EraporController::class, 'showFoto'])->name('foto');
 
         // Manajemen Indikator (Tambah, Hapus, dan Reset Default)
         Route::post('/{erapor}/indikator', [EraporController::class, 'tambahIndikator'])->name('tambahIndikator');

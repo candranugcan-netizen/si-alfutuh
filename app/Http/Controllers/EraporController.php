@@ -241,19 +241,6 @@ class EraporController extends Controller
     }
 
     /**
-     * Tampilkan file foto e-Rapor dari path fisik yang sama dengan cetak PDF
-     */
-    public function showFoto(string $filename)
-    {
-        $path = self::getFotoPath($filename);
-        if (!$path) {
-            abort(404);
-        }
-
-        return response()->file($path);
-    }
-
-    /**
      * Helper untuk konversi gambar lokal ke base64 agar aman dan tampil di DomPDF
      */
     public static function imageToBase64($pathOrFilename): ?string
