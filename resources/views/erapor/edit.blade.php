@@ -226,26 +226,22 @@
                                         <div class="form-group row">
                                             <label class="col-sm-4 col-form-label font-weight-bold">Alamat Peserta Didik</label>
                                             <div class="col-sm-8">
-                                                <textarea name="alamat" class="form-control" rows="2" placeholder="Alamat siswa di rapor...">{{ old('alamat', (!empty($erapor->alamat) && $erapor->alamat !== 'Klepu RT 4 RW 4 Rejosari Semin Gunungkidul') ? $erapor->alamat : ($erapor->siswa->alamat ?: $erapor->alamat)) }}</textarea>
-                                                @if(!empty($erapor->siswa->alamat))
-                                                    <small class="text-muted"><i class="fas fa-check-circle text-success mr-1"></i>Otomatis diambil dari Data Siswa: <strong>{{ $erapor->siswa->alamat }}</strong></small>
-                                                @else
-                                                    <small class="text-muted"><i class="fas fa-info-circle text-info mr-1"></i>Alamat di Data Siswa belum diisi. Anda dapat mengisinya di Data Siswa atau langsung di sini.</small>
-                                                @endif
+                                                <textarea class="form-control bg-white" rows="2" readonly>{{ $erapor->siswa->alamat ?: '-' }}</textarea>
+                                                <small class="text-muted"><i class="fas fa-lock text-secondary mr-1"></i>Terkunci mengikuti Data Siswa.</small>
                                             </div>
                                         </div>
                                         <hr>
-                                        <h6 class="font-weight-bold text-gray-800 mb-3"><i class="fas fa-user mr-1"></i> Data Wali</h6>
+                                        <h6 class="font-weight-bold text-gray-800 mb-3"><i class="fas fa-user mr-1"></i> Data Wali <small class="text-muted font-weight-normal">(mengikuti Data Siswa)</small></h6>
                                         <div class="form-group row">
                                             <label class="col-sm-4 col-form-label">Nama Wali</label>
                                             <div class="col-sm-8">
-                                                <input type="text" name="nama_ayah" class="form-control" value="{{ old('nama_ayah', $erapor->siswa->nama_ayah ?? '') }}">
+                                                <input type="text" class="form-control bg-white" value="{{ $erapor->siswa->nama_ayah ?? ($erapor->siswa->orangTua->nama_wali ?? '-') }}" readonly>
                                             </div>
                                         </div>
                                         <div class="form-group row">
                                             <label class="col-sm-4 col-form-label">Agama Wali</label>
                                             <div class="col-sm-8">
-                                                <input type="text" name="agama_ayah" class="form-control" value="{{ old('agama_ayah', $erapor->siswa->agama_ayah ?? '') }}">
+                                                <input type="text" class="form-control bg-white" value="{{ $erapor->siswa->agama_ayah ?? 'Islam' }}" readonly>
                                             </div>
                                         </div>
                                     </div>

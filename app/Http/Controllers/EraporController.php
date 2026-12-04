@@ -97,14 +97,9 @@ class EraporController extends Controller
                 'nama_guru_kelas' => 'nullable|string|max:150',
                 'nip_guru_kelas' => 'nullable|string|max:50',
 
-                // Biodata siswa di rapor
+                // Biodata siswa di rapor (alamat & data wali dikunci mengikuti data siswa)
                 'agama' => 'nullable|string|max:30',
                 'anak_ke' => 'nullable|string|max:20',
-                'alamat' => 'nullable|string',
-                'nama_ayah' => 'nullable|string|max:100',
-                'agama_ayah' => 'nullable|string|max:30',
-                'nama_ibu' => 'nullable|string|max:100',
-                'agama_ibu' => 'nullable|string|max:30',
 
                 // Fisik & Kesehatan
                 'status_gizi' => 'nullable|string',
@@ -161,9 +156,14 @@ class EraporController extends Controller
                 ? $validatedData['nama_guru_kelas'] 
                 : ($erapor->nama_guru_kelas ?: 'Guru Kelas');
 
-            // Fallback alamat: jika kosong di form e-rapor, ambil dari data master siswa
-            if (empty($validatedData['alamat']) && !empty($erapor->siswa->alamat)) {
-                $validatedData['alamat'] = $erapor->siswa->alamat;
+            // Kunci alamat & data wali selalu mengikuti data master siswa
+            $erapor->loadMissing('siswa.orangTua');
+            if ($erapor->siswa) {
+                $validatedData['alamat'] = $erapor->siswa->alamat ?? '';
+                $validatedData['nama_ayah'] = $erapor->siswa->nama_ayah ?? ($erapor->siswa->orangTua->nama_wali ?? '-');
+                $validatedData['agama_ayah'] = $erapor->siswa->agama_ayah ?? 'Islam';
+                $validatedData['nama_ibu'] = $erapor->siswa->nama_ibu ?? '-';
+                $validatedData['agama_ibu'] = $erapor->siswa->agama_ibu ?? 'Islam';
             }
 
             $this->eraporService->updateErapor($erapor, $validatedData, $request->allFiles());
@@ -256,10 +256,30 @@ class EraporController extends Controller
 
         if ($fullPath && file_exists($fullPath)) {
             $ext = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION));
-            if ($ext === 'svg') {
-                $mime = 'image/svg+xml';
-            } elseif ($ext === 'webp') {
+            if ($ext === 'webp') {
+                // DomPDF tidak mendukung WebP secara native; konversi ke JPEG agar selalu tercetak di PDF
+                if (function_exists('imagecreatefromwebp')) {
+                    $im = @imagecreatefromwebp($fullPath);
+                    if ($im) {
+                        ob_start();
+                        imagejpeg($im, null, 85);
+                        $jpegData = ob_get_clean();
+                        imagedestroy($im);
+                        if ($jpegData !== false) {
+                            return 'data:image/jpeg;base64,' . base64_encode($jpegData);
+                        }
+                    }
+                }
+                try {
+                    $manager = new \Intervention\Image\ImageManager(new \Intervention\Image\Drivers\Gd\Driver());
+                    $encoded = $manager->read($fullPath)->toJpeg(85);
+                    return 'data:image/jpeg;base64,' . base64_encode((string) $encoded);
+                } catch (\Throwable $e) {
+                    \Log::warning('Gagal konversi webp ke jpeg untuk PDF: ' . $e->getMessage());
+                }
                 $mime = 'image/webp';
+            } elseif ($ext === 'svg') {
+                $mime = 'image/svg+xml';
             } elseif (in_array($ext, ['jpg', 'jpeg'])) {
                 $mime = 'image/jpeg';
             } elseif ($ext === 'png') {
@@ -281,8 +301,9 @@ class EraporController extends Controller
     public function cetakIndikator(Erapor $erapor, Request $request)
     {
         $erapor->load([
-            'siswa.kelas', 
-            'tahunAjaran', 
+            'siswa.kelas',
+            'siswa.orangTua',
+            'tahunAjaran',
             'nilai' => function ($q) {
                 $q->where('is_selected', true)->orderBy('urutan');
             }
@@ -312,7 +333,7 @@ class EraporController extends Controller
      */
     public function cetakLaporanPerkembangan(Erapor $erapor, Request $request)
     {
-        $erapor->load(['siswa.kelas', 'tahunAjaran']);
+        $erapor->load(['siswa.kelas', 'siswa.orangTua', 'tahunAjaran']);
 
         $logoPath = public_path('img/logo_ra.png');
         if (!file_exists($logoPath)) {
@@ -350,8 +371,9 @@ class EraporController extends Controller
     public function cetakLengkap(Erapor $erapor, Request $request)
     {
         $erapor->load([
-            'siswa.kelas', 
-            'tahunAjaran', 
+            'siswa.kelas',
+            'siswa.orangTua',
+            'tahunAjaran',
             'nilai' => function ($q) {
                 $q->where('is_selected', true)->orderBy('urutan');
             }

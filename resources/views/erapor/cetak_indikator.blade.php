@@ -347,7 +347,7 @@
         <tr>
             <td>Alamat</td>
             <td>:</td>
-            <td>{{ (!empty($erapor->alamat) && $erapor->alamat !== 'Klepu RT 4 RW 4 Rejosari Semin Gunungkidul') ? $erapor->alamat : ($erapor->siswa->alamat ?: ($erapor->alamat ?: 'Klepu RT 4 RW 4 Rejosari Semin Gunungkidul')) }}</td>
+            <td>{{ $erapor->siswa->alamat ?: '-' }}</td>
         </tr>
         <tr>
             <td colspan="3" style="padding-top: 15px; font-weight: bold; color: #1b4332;">Data Wali:</td>
@@ -355,7 +355,7 @@
         <tr>
             <td style="padding-left: 20px;">Nama Wali</td>
             <td>:</td>
-            <td>{{ $erapor->siswa->nama_ayah ?? '-' }}</td>
+            <td>{{ $erapor->siswa->nama_ayah ?? ($erapor->siswa->orangTua->nama_wali ?? '-') }}</td>
         </tr>
         <tr>
             <td style="padding-left: 20px;">Agama Wali</td>
@@ -534,6 +534,17 @@
     <div class="content-block" style="border: 1px solid #333; padding: 10px; margin-top: 15px; min-height: 50px;">
         <div class="font-weight-bold" style="margin-bottom: 5px;">CATATAN:</div>
         <div>{{ $erapor->catatan_guru ?? 'Ananda berkembang sangat baik sesuai tahap usianya. Pertahankan semangat belajar dan akhlaq mulianya.' }}</div>
+    </div>
+
+    <div class="content-block" style="border: 1px solid #333; padding: 8px 10px; margin-top: 10px; page-break-inside: avoid;">
+        <div class="font-weight-bold" style="margin-bottom: 6px;">UMPAN BALIK ORANG TUA / WALI:</div>
+        @if(!empty(trim($erapor->umpan_balik_ortu ?? '')))
+            <div>{!! nl2br(e($erapor->umpan_balik_ortu)) !!}</div>
+        @else
+            <div style="border-bottom: 1px dotted #999; height: 22px;"></div>
+            <div style="border-bottom: 1px dotted #999; height: 22px;"></div>
+            <div style="border-bottom: 1px dotted #999; height: 22px;"></div>
+        @endif
     </div>
 
     <table class="ttd-table" style="margin-top: 25px;">

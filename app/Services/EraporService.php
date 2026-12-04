@@ -51,7 +51,7 @@ class EraporService
 
             $erapor->agama = $siswa->agama ?? 'Islam';
             $erapor->anak_ke = $siswa->anak_ke ?? '1';
-            $erapor->alamat = $siswa->alamat ?? 'Klepu RT 4 RW 4 Rejosari Semin Gunungkidul';
+            $erapor->alamat = $siswa->alamat ?? '';
             $erapor->nama_ayah = $siswa->nama_ayah ?? ($siswa->orangTua->nama_wali ?? '-');
             $erapor->agama_ayah = $siswa->agama_ayah ?? 'Islam';
             $erapor->nama_ibu = $siswa->nama_ibu ?? '-';
@@ -75,9 +75,13 @@ class EraporService
             $erapor->status = 'Draft';
             $erapor->save();
         } else {
-            // Jika e-rapor sudah ada namun alamat di e-rapor masih memakai default atau kosong, sinkronkan dengan alamat Data Siswa
-            if (!empty($siswa->alamat) && (empty($erapor->alamat) || $erapor->alamat === 'Klepu RT 4 RW 4 Rejosari Semin Gunungkidul')) {
-                $erapor->alamat = $siswa->alamat;
+            // Kunci & sinkronkan kolom alamat dan data wali mengikuti Data Siswa
+            $erapor->alamat = $siswa->alamat ?? '';
+            $erapor->nama_ayah = $siswa->nama_ayah ?? ($siswa->orangTua->nama_wali ?? '-');
+            $erapor->agama_ayah = $siswa->agama_ayah ?? 'Islam';
+            $erapor->nama_ibu = $siswa->nama_ibu ?? '-';
+            $erapor->agama_ibu = $siswa->agama_ibu ?? 'Islam';
+            if ($erapor->isDirty(['alamat', 'nama_ayah', 'agama_ayah', 'nama_ibu', 'agama_ibu'])) {
                 $erapor->save();
             }
         }
@@ -218,11 +222,11 @@ class EraporService
             foreach ($fotoFields as $field) {
                 if (isset($files[$field]) && $files[$field]->isValid()) {
                     $file = $files[$field];
-                    $filename = 'erapor_' . $field . '_' . time() . '_' . uniqid() . '.webp';
+                    $filename = 'erapor_' . $field . '_' . time() . '_' . uniqid() . '.jpg';
 
                     $img = $manager->read($file);
                     $img->scale(width: 1200);
-                    $encoded = $img->toWebp(82);
+                    $encoded = $img->toJpeg(85);
 
                     Storage::disk('public')->put('erapor_foto/' . $filename, $encoded);
 
@@ -266,17 +270,12 @@ class EraporService
                 }
             }
 
-            // Juga update data biodata master siswa jika diisi agar selalu sinkron
+            // Update data agama & anak_ke ke master siswa jika diisi (alamat & data wali dikunci mengikuti data siswa)
             if ($erapor->siswa) {
                 $siswa = $erapor->siswa;
                 $updateSiswa = [];
                 if (!empty($data['agama'])) $updateSiswa['agama'] = $data['agama'];
                 if (!empty($data['anak_ke'])) $updateSiswa['anak_ke'] = $data['anak_ke'];
-                if (!empty($data['alamat'])) $updateSiswa['alamat'] = $data['alamat'];
-                if (!empty($data['nama_ayah'])) $updateSiswa['nama_ayah'] = $data['nama_ayah'];
-                if (!empty($data['nama_ibu'])) $updateSiswa['nama_ibu'] = $data['nama_ibu'];
-                if (!empty($data['agama_ayah'])) $updateSiswa['agama_ayah'] = $data['agama_ayah'];
-                if (!empty($data['agama_ibu'])) $updateSiswa['agama_ibu'] = $data['agama_ibu'];
 
                 if (!empty($updateSiswa)) {
                     $siswa->update($updateSiswa);
