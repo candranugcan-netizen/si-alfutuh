@@ -196,52 +196,52 @@
                                         <div class="form-group row">
                                             <label class="col-sm-4 col-form-label font-weight-bold">Nama Lengkap</label>
                                             <div class="col-sm-8">
-                                                <input type="text" class="form-control" value="{{ $erapor->siswa->nama_siswa }}" readonly>
+                                                <input type="text" class="form-control" value="{{ $erapor->siswa->nama_siswa }}" disabled>
                                             </div>
                                         </div>
                                         <div class="form-group row">
                                             <label class="col-sm-4 col-form-label font-weight-bold">NIS / NISN</label>
                                             <div class="col-sm-8">
-                                                <input type="text" class="form-control" value="{{ $erapor->siswa->nis ?? '-' }}" readonly>
+                                                <input type="text" class="form-control" value="{{ $erapor->siswa->nis ?? '-' }}" disabled>
                                             </div>
                                         </div>
                                         <div class="form-group row">
                                             <label class="col-sm-4 col-form-label font-weight-bold">Tempat, Tanggal Lahir</label>
                                             <div class="col-sm-8">
-                                                <input type="text" class="form-control" value="{{ $erapor->siswa->tempat_lahir ?? 'Gunungkidul' }}, {{ $erapor->siswa->tanggal_lahir ? \Carbon\Carbon::parse($erapor->siswa->tanggal_lahir)->translatedFormat('d F Y') : '-' }}" readonly>
+                                                <input type="text" class="form-control" value="{{ $erapor->siswa->tempat_lahir ?? 'Gunungkidul' }}, {{ $erapor->siswa->tanggal_lahir ? \Carbon\Carbon::parse($erapor->siswa->tanggal_lahir)->translatedFormat('d F Y') : '-' }}" disabled>
                                             </div>
                                         </div>
                                         <div class="form-group row">
                                             <label class="col-sm-4 col-form-label font-weight-bold">Agama</label>
                                             <div class="col-sm-8">
-                                                <input type="text" class="form-control bg-white" value="{{ $erapor->siswa->agama ?? 'Islam' }}" readonly>
+                                                <input type="text" name="agama" class="form-control" value="{{ old('agama', $erapor->agama ?? 'Islam') }}">
                                             </div>
                                         </div>
                                         <div class="form-group row">
                                             <label class="col-sm-4 col-form-label font-weight-bold">Anak ke-</label>
                                             <div class="col-sm-8">
-                                                <input type="text" class="form-control bg-white" value="{{ $erapor->siswa->anak_ke ?? '-' }}" readonly>
+                                                <input type="text" name="anak_ke" class="form-control" placeholder="Contoh: 3 (tiga)" value="{{ old('anak_ke', $erapor->anak_ke) }}">
                                             </div>
                                         </div>
                                         <div class="form-group row">
                                             <label class="col-sm-4 col-form-label font-weight-bold">Alamat Peserta Didik</label>
                                             <div class="col-sm-8">
-                                                <textarea class="form-control bg-white" rows="2" readonly>{{ $erapor->siswa->alamat ?: '-' }}</textarea>
-                                                <small class="text-muted"><i class="fas fa-lock text-secondary mr-1"></i>Terkunci mengikuti Data Siswa.</small>
+                                                <textarea class="form-control" rows="2" disabled>{{ $erapor->siswa->alamat ?: '-' }}</textarea>
+                                                <small class="text-muted"><i class="fas fa-lock text-secondary mr-1"></i>Terkunci mengikuti Data Induk Siswa.</small>
                                             </div>
                                         </div>
                                         <hr>
-                                        <h6 class="font-weight-bold text-gray-800 mb-3"><i class="fas fa-user mr-1"></i> Data Wali <small class="text-muted font-weight-normal">(mengikuti Data Siswa)</small></h6>
+                                        <h6 class="font-weight-bold text-gray-800 mb-3"><i class="fas fa-user mr-1"></i> Data Wali <small class="text-muted font-weight-normal">(mengikuti Data Induk Siswa)</small></h6>
                                         <div class="form-group row">
                                             <label class="col-sm-4 col-form-label">Nama Wali</label>
                                             <div class="col-sm-8">
-                                                <input type="text" class="form-control bg-white" value="{{ $erapor->siswa->nama_ayah ?? ($erapor->siswa->orangTua->nama_wali ?? '-') }}" readonly>
+                                                <input type="text" class="form-control" value="{{ $erapor->siswa->orangTua->nama_wali ?? ($erapor->siswa->nama_ayah ?? '-') }}" disabled>
                                             </div>
                                         </div>
                                         <div class="form-group row">
                                             <label class="col-sm-4 col-form-label">Agama Wali</label>
                                             <div class="col-sm-8">
-                                                <input type="text" class="form-control bg-white" value="{{ $erapor->siswa->agama_ayah ?? 'Islam' }}" readonly>
+                                                <input type="text" class="form-control" value="{{ $erapor->siswa->agama_ayah ?? 'Islam' }}" disabled>
                                             </div>
                                         </div>
                                     </div>

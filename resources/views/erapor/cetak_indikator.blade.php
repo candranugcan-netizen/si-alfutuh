@@ -337,12 +337,12 @@
         <tr>
             <td>Agama</td>
             <td>:</td>
-            <td>{{ $erapor->siswa->agama ?? ($erapor->agama ?? 'Islam') }}</td>
+            <td>{{ $erapor->agama ?? 'Islam' }}</td>
         </tr>
         <tr>
             <td>Anak ke</td>
             <td>:</td>
-            <td>{{ $erapor->siswa->anak_ke ?? ($erapor->anak_ke ?? '1') }}</td>
+            <td>{{ $erapor->anak_ke ?? '1' }}</td>
         </tr>
         <tr>
             <td>Alamat</td>
@@ -355,7 +355,7 @@
         <tr>
             <td style="padding-left: 20px;">Nama Wali</td>
             <td>:</td>
-            <td>{{ $erapor->siswa->nama_ayah ?? ($erapor->siswa->orangTua->nama_wali ?? '-') }}</td>
+            <td>{{ $erapor->siswa->orangTua->nama_wali ?? ($erapor->siswa->nama_ayah ?? '-') }}</td>
         </tr>
         <tr>
             <td style="padding-left: 20px;">Agama Wali</td>

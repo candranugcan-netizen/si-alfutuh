@@ -52,7 +52,7 @@ class EraporService
             $erapor->agama = $siswa->agama ?? 'Islam';
             $erapor->anak_ke = $siswa->anak_ke ?? '1';
             $erapor->alamat = $siswa->alamat ?? '';
-            $erapor->nama_ayah = $siswa->nama_ayah ?? ($siswa->orangTua->nama_wali ?? '-');
+            $erapor->nama_ayah = $siswa->orangTua->nama_wali ?? ($siswa->nama_ayah ?? '-');
             $erapor->agama_ayah = $siswa->agama_ayah ?? 'Islam';
             $erapor->nama_ibu = $siswa->nama_ibu ?? '-';
             $erapor->agama_ibu = $siswa->agama_ibu ?? 'Islam';
@@ -75,15 +75,13 @@ class EraporService
             $erapor->status = 'Draft';
             $erapor->save();
         } else {
-            // Kunci & sinkronkan seluruh biodata siswa e-Rapor mengikuti Data Siswa
-            $erapor->agama = $siswa->agama ?? 'Islam';
-            $erapor->anak_ke = $siswa->anak_ke ?? '1';
+            // Kunci & sinkronkan kolom alamat dan data wali mengikuti Data Induk Siswa
             $erapor->alamat = $siswa->alamat ?? '';
-            $erapor->nama_ayah = $siswa->nama_ayah ?? ($siswa->orangTua->nama_wali ?? '-');
+            $erapor->nama_ayah = $siswa->orangTua->nama_wali ?? ($siswa->nama_ayah ?? '-');
             $erapor->agama_ayah = $siswa->agama_ayah ?? 'Islam';
             $erapor->nama_ibu = $siswa->nama_ibu ?? '-';
             $erapor->agama_ibu = $siswa->agama_ibu ?? 'Islam';
-            if ($erapor->isDirty(['agama', 'anak_ke', 'alamat', 'nama_ayah', 'agama_ayah', 'nama_ibu', 'agama_ibu'])) {
+            if ($erapor->isDirty(['alamat', 'nama_ayah', 'agama_ayah', 'nama_ibu', 'agama_ibu'])) {
                 $erapor->save();
             }
         }
@@ -91,7 +89,7 @@ class EraporService
         // Pastikan indikator default sudah terisi di tabel erapor_nilai
         $this->ensureIndikatorDefaults($erapor);
 
-        return $erapor->load(['siswa.kelas', 'tahunAjaran', 'nilai']);
+        return $erapor->load(['siswa.kelas', 'siswa.orangTua', 'tahunAjaran', 'nilai']);
     }
 
     /**

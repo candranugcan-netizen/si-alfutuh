@@ -97,7 +97,9 @@ class EraporController extends Controller
                 'nama_guru_kelas' => 'nullable|string|max:150',
                 'nip_guru_kelas' => 'nullable|string|max:50',
 
-                // Biodata siswa di rapor dikunci mengikuti data siswa
+                // Biodata siswa di rapor (alamat & data wali dikunci mengikuti data induk siswa)
+                'agama' => 'nullable|string|max:30',
+                'anak_ke' => 'nullable|string|max:20',
 
                 // Fisik & Kesehatan
                 'status_gizi' => 'nullable|string',
@@ -154,13 +156,11 @@ class EraporController extends Controller
                 ? $validatedData['nama_guru_kelas'] 
                 : ($erapor->nama_guru_kelas ?: 'Guru Kelas');
 
-            // Kunci seluruh biodata siswa e-Rapor agar selalu mengikuti data master siswa
+            // Kunci alamat & data wali agar selalu mengikuti data induk siswa
             $erapor->loadMissing('siswa.orangTua');
             if ($erapor->siswa) {
-                $validatedData['agama'] = $erapor->siswa->agama ?? 'Islam';
-                $validatedData['anak_ke'] = $erapor->siswa->anak_ke ?? '1';
                 $validatedData['alamat'] = $erapor->siswa->alamat ?? '';
-                $validatedData['nama_ayah'] = $erapor->siswa->nama_ayah ?? ($erapor->siswa->orangTua->nama_wali ?? '-');
+                $validatedData['nama_ayah'] = $erapor->siswa->orangTua->nama_wali ?? ($erapor->siswa->nama_ayah ?? '-');
                 $validatedData['agama_ayah'] = $erapor->siswa->agama_ayah ?? 'Islam';
                 $validatedData['nama_ibu'] = $erapor->siswa->nama_ibu ?? '-';
                 $validatedData['agama_ibu'] = $erapor->siswa->agama_ibu ?? 'Islam';
