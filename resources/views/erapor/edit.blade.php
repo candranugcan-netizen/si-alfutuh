@@ -531,7 +531,7 @@
                                         <input type="file" name="foto_agama_1" class="form-control-file mb-2" accept="image/*">
                                         @if($erapor->foto_agama_1)
                                             <div class="mb-3 border p-1 rounded bg-light">
-                                                <img src="{{ asset('storage/erapor_foto/' . $erapor->foto_agama_1) }}" class="img-fluid rounded" style="max-height: 120px; object-fit: cover;" alt="Foto 1">
+                                                <img src="{{ route('erapor.foto', basename($erapor->foto_agama_1)) }}" class="img-fluid rounded" style="max-height: 120px; object-fit: cover;" alt="Foto 1">
                                                 <small class="d-block text-muted">Foto saat ini</small>
                                             </div>
                                         @endif
@@ -540,7 +540,7 @@
                                         <input type="file" name="foto_agama_2" class="form-control-file mb-2" accept="image/*">
                                         @if($erapor->foto_agama_2)
                                             <div class="mb-3 border p-1 rounded bg-light">
-                                                <img src="{{ asset('storage/erapor_foto/' . $erapor->foto_agama_2) }}" class="img-fluid rounded" style="max-height: 120px; object-fit: cover;" alt="Foto 2">
+                                                <img src="{{ route('erapor.foto', basename($erapor->foto_agama_2)) }}" class="img-fluid rounded" style="max-height: 120px; object-fit: cover;" alt="Foto 2">
                                                 <small class="d-block text-muted">Foto saat ini</small>
                                             </div>
                                         @endif
@@ -567,7 +567,7 @@
                                         <input type="file" name="foto_jati_diri_1" class="form-control-file mb-2" accept="image/*">
                                         @if($erapor->foto_jati_diri_1)
                                             <div class="mb-3 border p-1 rounded bg-light">
-                                                <img src="{{ asset('storage/erapor_foto/' . $erapor->foto_jati_diri_1) }}" class="img-fluid rounded" style="max-height: 120px; object-fit: cover;" alt="Foto 1">
+                                                <img src="{{ route('erapor.foto', basename($erapor->foto_jati_diri_1)) }}" class="img-fluid rounded" style="max-height: 120px; object-fit: cover;" alt="Foto 1">
                                                 <small class="d-block text-muted">Foto saat ini</small>
                                             </div>
                                         @endif
@@ -576,7 +576,7 @@
                                         <input type="file" name="foto_jati_diri_2" class="form-control-file mb-2" accept="image/*">
                                         @if($erapor->foto_jati_diri_2)
                                             <div class="mb-3 border p-1 rounded bg-light">
-                                                <img src="{{ asset('storage/erapor_foto/' . $erapor->foto_jati_diri_2) }}" class="img-fluid rounded" style="max-height: 120px; object-fit: cover;" alt="Foto 2">
+                                                <img src="{{ route('erapor.foto', basename($erapor->foto_jati_diri_2)) }}" class="img-fluid rounded" style="max-height: 120px; object-fit: cover;" alt="Foto 2">
                                                 <small class="d-block text-muted">Foto saat ini</small>
                                             </div>
                                         @endif
@@ -603,7 +603,7 @@
                                         <input type="file" name="foto_literasi_steam_1" class="form-control-file mb-2" accept="image/*">
                                         @if($erapor->foto_literasi_steam_1)
                                             <div class="mb-3 border p-1 rounded bg-light">
-                                                <img src="{{ asset('storage/erapor_foto/' . $erapor->foto_literasi_steam_1) }}" class="img-fluid rounded" style="max-height: 120px; object-fit: cover;" alt="Foto 1">
+                                                <img src="{{ route('erapor.foto', basename($erapor->foto_literasi_steam_1)) }}" class="img-fluid rounded" style="max-height: 120px; object-fit: cover;" alt="Foto 1">
                                                 <small class="d-block text-muted">Foto saat ini</small>
                                             </div>
                                         @endif
@@ -612,7 +612,7 @@
                                         <input type="file" name="foto_literasi_steam_2" class="form-control-file mb-2" accept="image/*">
                                         @if($erapor->foto_literasi_steam_2)
                                             <div class="mb-3 border p-1 rounded bg-light">
-                                                <img src="{{ asset('storage/erapor_foto/' . $erapor->foto_literasi_steam_2) }}" class="img-fluid rounded" style="max-height: 120px; object-fit: cover;" alt="Foto 2">
+                                                <img src="{{ route('erapor.foto', basename($erapor->foto_literasi_steam_2)) }}" class="img-fluid rounded" style="max-height: 120px; object-fit: cover;" alt="Foto 2">
                                                 <small class="d-block text-muted">Foto saat ini</small>
                                             </div>
                                         @endif
@@ -643,7 +643,7 @@
                                         <input type="file" name="foto_projek_1" class="form-control-file mb-2" accept="image/*">
                                         @if($erapor->foto_projek_1)
                                             <div class="mb-3 border p-1 rounded bg-light">
-                                                <img src="{{ asset('storage/erapor_foto/' . $erapor->foto_projek_1) }}" class="img-fluid rounded" style="max-height: 120px; object-fit: cover;" alt="Foto Projek 1">
+                                                <img src="{{ route('erapor.foto', basename($erapor->foto_projek_1)) }}" class="img-fluid rounded" style="max-height: 120px; object-fit: cover;" alt="Foto Projek 1">
                                                 <small class="d-block text-muted">Foto saat ini</small>
                                             </div>
                                         @endif
@@ -652,7 +652,7 @@
                                         <input type="file" name="foto_projek_2" class="form-control-file mb-2" accept="image/*">
                                         @if($erapor->foto_projek_2)
                                             <div class="mb-3 border p-1 rounded bg-light">
-                                                <img src="{{ asset('storage/erapor_foto/' . $erapor->foto_projek_2) }}" class="img-fluid rounded" style="max-height: 120px; object-fit: cover;" alt="Foto Projek 2">
+                                                <img src="{{ route('erapor.foto', basename($erapor->foto_projek_2)) }}" class="img-fluid rounded" style="max-height: 120px; object-fit: cover;" alt="Foto Projek 2">
                                                 <small class="d-block text-muted">Foto saat ini</small>
                                             </div>
                                         @endif

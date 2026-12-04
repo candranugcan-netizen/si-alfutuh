@@ -35,11 +35,17 @@ Route::get('/kabar-sekolah', [FrontController::class, 'semuaBerita'])->name('ber
 
 // Fallback akses storage public jika symlink OS belum aktif
 Route::get('/storage/{path}', function ($path) {
-    $filePath = storage_path('app/public/' . $path);
-    if (!file_exists($filePath)) {
-        abort(404);
+    $candidates = [
+        \Illuminate\Support\Facades\Storage::disk('public')->path($path),
+        storage_path('app/public/' . $path),
+        public_path('storage/' . $path),
+    ];
+    foreach ($candidates as $filePath) {
+        if (file_exists($filePath) && is_file($filePath)) {
+            return response()->file($filePath);
+        }
     }
-    return response()->file($filePath);
+    abort(404);
 })->where('path', '.*');
 
 // Route download dokumen siswa & PPDB (aman & memaksa download attachment)
@@ -216,6 +222,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/cetak-indikator/{erapor}', [EraporController::class, 'cetakIndikator'])->name('cetakIndikator');
         Route::get('/cetak-perkembangan/{erapor}', [EraporController::class, 'cetakLaporanPerkembangan'])->name('cetakPerkembangan');
         Route::get('/cetak-lengkap/{erapor}', [EraporController::class, 'cetakLengkap'])->name('cetakLengkap');
+        Route::get('/foto/{filename}', [EraporController::class, 'showFoto'])->name('foto');
 
         // Manajemen Indikator (Tambah, Hapus, dan Reset Default)
         Route::post('/{erapor}/indikator', [EraporController::class, 'tambahIndikator'])->name('tambahIndikator');
