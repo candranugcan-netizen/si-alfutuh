@@ -222,14 +222,19 @@ class EraporController extends Controller
         if (empty($filename)) return null;
 
         $cleanFile = basename($filename);
+        $docRoot = !empty($_SERVER['DOCUMENT_ROOT']) ? rtrim($_SERVER['DOCUMENT_ROOT'], '/\\') : null;
 
-        $possiblePaths = [
+        $possiblePaths = array_filter([
+            $docRoot ? $docRoot . '/storage/erapor_foto/' . $cleanFile : null,
+            $docRoot ? $docRoot . '/erapor_foto/' . $cleanFile : null,
             Storage::disk('public')->path('erapor_foto/' . $cleanFile),
             storage_path('app/public/erapor_foto/' . $cleanFile),
             public_path('storage/erapor_foto/' . $cleanFile),
             public_path('erapor_foto/' . $cleanFile),
+            base_path('../public_html/storage/erapor_foto/' . $cleanFile),
+            dirname(base_path(), 2) . '/public_html/storage/erapor_foto/' . $cleanFile,
             storage_path('erapor_foto/' . $cleanFile),
-        ];
+        ]);
 
         foreach ($possiblePaths as $p) {
             if (file_exists($p) && is_file($p)) {

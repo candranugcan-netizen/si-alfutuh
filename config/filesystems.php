@@ -40,9 +40,12 @@ return [
 
         'public' => [
             'driver' => 'local',
-            'root' => is_dir(base_path('../public_html'))
-                ? base_path('../public_html/storage')
-                : storage_path('app/public'),
+            'root' => match (true) {
+                is_dir(base_path('../public_html')) => base_path('../public_html/storage'),
+                !empty($_SERVER['DOCUMENT_ROOT']) && is_dir(rtrim($_SERVER['DOCUMENT_ROOT'], '/\\') . '/storage') => rtrim($_SERVER['DOCUMENT_ROOT'], '/\\') . '/storage',
+                is_dir(dirname(base_path(), 2) . '/public_html/storage') => dirname(base_path(), 2) . '/public_html/storage',
+                default => storage_path('app/public'),
+            },
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
             'throw' => false,

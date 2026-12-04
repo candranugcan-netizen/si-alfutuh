@@ -232,6 +232,17 @@ class EraporService
 
                     Storage::disk('public')->put('erapor_foto/' . $filename, $encoded);
 
+                    // Pastikan file juga tersimpan di DOCUMENT_ROOT/storage/erapor_foto jika berbeda (cPanel)
+                    if (!empty($_SERVER['DOCUMENT_ROOT'])) {
+                        $docRootStorage = rtrim($_SERVER['DOCUMENT_ROOT'], '/\\') . '/storage/erapor_foto';
+                        if (is_dir(rtrim($_SERVER['DOCUMENT_ROOT'], '/\\') . '/storage') && realpath(Storage::disk('public')->path('erapor_foto')) !== realpath($docRootStorage)) {
+                            if (!is_dir($docRootStorage)) {
+                                @mkdir($docRootStorage, 0755, true);
+                            }
+                            @file_put_contents($docRootStorage . '/' . $filename, (string) $encoded);
+                        }
+                    }
+
                     // Hapus foto lama jika ada
                     if ($erapor->$field && Storage::disk('public')->exists('erapor_foto/' . $erapor->$field)) {
                         Storage::disk('public')->delete('erapor_foto/' . $erapor->$field);

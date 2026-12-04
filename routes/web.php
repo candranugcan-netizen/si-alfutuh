@@ -35,11 +35,13 @@ Route::get('/kabar-sekolah', [FrontController::class, 'semuaBerita'])->name('ber
 
 // Fallback akses storage public jika symlink OS belum aktif
 Route::get('/storage/{path}', function ($path) {
-    $candidates = [
+    $docRoot = !empty($_SERVER['DOCUMENT_ROOT']) ? rtrim($_SERVER['DOCUMENT_ROOT'], '/\\') : null;
+    $candidates = array_filter([
+        $docRoot ? $docRoot . '/storage/' . $path : null,
         \Illuminate\Support\Facades\Storage::disk('public')->path($path),
         storage_path('app/public/' . $path),
         public_path('storage/' . $path),
-    ];
+    ]);
     foreach ($candidates as $filePath) {
         if (file_exists($filePath) && is_file($filePath)) {
             return response()->file($filePath);
