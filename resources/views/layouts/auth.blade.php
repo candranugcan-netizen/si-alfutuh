@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>Masuk Sistem Informasi - RA Islam Al Futuh</title>
+    <title>Masuk Sistem Informasi - Sekolah Islam Al Futuh</title>
     <link rel="icon" type="image/png" href="{{ asset('img/logo.png') }}">
 
     <!-- Google Fonts: Outfit & Plus Jakarta Sans -->

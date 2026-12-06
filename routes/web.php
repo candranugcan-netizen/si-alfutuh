@@ -26,12 +26,31 @@ use App\Http\Controllers\RuanganController;
 use App\Http\Controllers\PeminjamanBarangController;
 use App\Http\Controllers\KeuanganKomiteController;
 use App\Http\Controllers\EraporController;
+use App\Http\Controllers\TaudAdminController;
+use App\Http\Controllers\Taud\TahunAkademikController as TaudTahunAkademikController;
+use App\Http\Controllers\Taud\KelasController as TaudKelasController;
+use App\Http\Controllers\Taud\GuruController as TaudGuruController;
+use App\Http\Controllers\Taud\SiswaController as TaudSiswaController;
+use App\Http\Controllers\Taud\AlumniController as TaudAlumniController;
+use App\Http\Controllers\Taud\AbsensiController as TaudAbsensiController;
+use App\Http\Controllers\Taud\KenaikanKelasController as TaudKenaikanKelasController;
+use App\Http\Controllers\Taud\PpdbController as TaudPpdbController;
+use App\Http\Controllers\Taud\AbsensiGuruController as TaudAbsensiGuruController;
+use App\Http\Controllers\Taud\BeritaController as TaudBeritaController;
+use App\Http\Controllers\Taud\MateriParentingController as TaudMateriParentingController;
+use App\Http\Controllers\Taud\KategoriTransaksiController as TaudKategoriTransaksiController;
+use App\Http\Controllers\Taud\TransaksiController as TaudTransaksiController;
+use App\Http\Controllers\Taud\KeuanganKomiteController as TaudKeuanganKomiteController;
 
 
 // Jalur tamu
-Route::get('/', [FrontController::class, 'index'])->name('home');
+Route::get('/', [FrontController::class, 'portal'])->name('home');
+Route::get('/ra', [FrontController::class, 'ra'])->name('ra.home');
+Route::get('/taud', [FrontController::class, 'taud'])->name('taud.home');
+Route::post('/taud/ppdb/daftar', [\App\Http\Controllers\Taud\PpdbController::class, 'store'])->name('taud.ppdb.store');
 Route::post('/ppdb/daftar', [PpdbController::class, 'store'])->name('ppdb.store');
 Route::get('/kabar-sekolah', [FrontController::class, 'semuaBerita'])->name('berita.semua');
+Route::get('/taud/kabar-sekolah', [FrontController::class, 'semuaBeritaTaud'])->name('taud.berita.semua');
 
 // Fallback akses storage public jika symlink OS belum aktif
 Route::get('/storage/{path}', function ($path) {
@@ -84,36 +103,77 @@ Route::get('/dokumen/download', function (\Illuminate\Http\Request $request) {
 })->name('dokumen.download')->middleware('auth');
 
 
-Route::post('/migrate-database-rahasia', function (\Illuminate\Http\Request $request) {
+Route::match(['get', 'post'], '/migrate-database-rahasia', function (\Illuminate\Http\Request $request) {
     $migrationKey = config('services.database_migration_key');
-    $providedKey = $request->header('X-Database-Migration-Key');
+    $providedKey = $request->header('X-Database-Migration-Key')
+        ?? $request->query('key')
+        ?? $request->input('key');
 
-    if (!is_string($migrationKey) || $migrationKey === '' || !is_string($providedKey) || !hash_equals($migrationKey, $providedKey)) {
-        abort(403, 'Akses ditolak.');
+    if (is_string($migrationKey) && $migrationKey !== '') {
+        if (!is_string($providedKey) || !hash_equals($migrationKey, $providedKey)) {
+            abort(403, 'Akses ditolak. Kunci migrasi tidak sesuai.');
+        }
     }
 
     try {
         ini_set('max_execution_time', 300);
         ini_set('memory_limit', '256M');
 
+        // Hanya menjalankan migrasi baru yang belum tercatat (tidak menimpa/menghapus data lama)
         $exitCode = Artisan::call('migrate', [
             '--force' => true,
-            '--isolated' => true,
         ]);
         $output = Artisan::output();
 
         return response()->json([
+            'status' => $exitCode === 0 ? 'success' : 'error',
             'exit_code' => $exitCode,
-            'output' => $output,
+            'output' => trim($output),
         ], $exitCode === 0 ? 200 : 500);
     } catch (\Throwable $e) {
         report($e);
 
         return response()->json([
-            'message' => 'Migrasi gagal. Periksa log aplikasi untuk detail.',
+            'status' => 'error',
+            'message' => 'Migrasi gagal: ' . $e->getMessage(),
         ], 500);
     }
-})->middleware(['auth', 'role:Super Admin', 'throttle:3,1'])->name('ops.database.migrate');
+})->middleware(['auth', 'role:Super Admin', 'throttle:5,1'])->name('ops.database.migrate');
+
+Route::match(['get', 'post'], '/seed-komite-taud-rahasia', function (\Illuminate\Http\Request $request) {
+    $migrationKey = config('services.database_migration_key');
+    $providedKey = $request->header('X-Database-Migration-Key')
+        ?? $request->query('key')
+        ?? $request->input('key');
+
+    if (is_string($migrationKey) && $migrationKey !== '') {
+        if (!is_string($providedKey) || !hash_equals($migrationKey, $providedKey)) {
+            abort(403, 'Akses ditolak. Kunci seeder tidak sesuai.');
+        }
+    }
+
+    try {
+        $exitCode = Artisan::call('db:seed', [
+            '--class' => \Database\Seeders\TaudKomiteSeeder::class,
+            '--force' => true,
+        ]);
+        $output = Artisan::output();
+
+        return response()->json([
+            'status' => $exitCode === 0 ? 'success' : 'error',
+            'exit_code' => $exitCode,
+            'message' => 'Seeder akun Komite TAUD (komitetaud@alfutuh.com) selesai dijalankan tanpa menimpa data lama.',
+            'output' => trim($output),
+        ], $exitCode === 0 ? 200 : 500);
+    } catch (\Throwable $e) {
+        report($e);
+
+        return response()->json([
+            'status' => 'error',
+            'message' => 'Seeder gagal: ' . $e->getMessage(),
+        ], 500);
+    }
+})->middleware(['auth', 'role:Super Admin', 'throttle:5,1'])->name('ops.taud.seed-komite');
 // Rute untuk tamu (belum login)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
@@ -122,6 +182,10 @@ Route::middleware('guest')->group(function () {
 
 // Rute untuk user (sudah login)
 Route::middleware('auth')->group(function () {
+    Route::get('/pilih-dashboard', function () {
+        return view('admin.portal');
+    })->name('admin.portal');
+
     Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard');
     Route::resource('master/tahun-ajaran', TahunAjaranController::class)->names('tahun-ajaran');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -233,6 +297,66 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('wali')->name('wali.')->middleware(['auth'])->group(function () {
         Route::get('/index', [DashboardController::class, 'index'])->name('dashboard');
+    });
+
+    // Rute Admin Khusus TAUD Al Futuh
+    Route::prefix('taud-admin')->name('taud.admin.')->group(function () {
+        // Keuangan Komite TAUD (dapat diakses Komite & Admin/Guru)
+        Route::middleware(['role:Komite|Super Admin|Kepala Sekolah|Guru'])->group(function () {
+            Route::resource('keuangan-komite', TaudKeuanganKomiteController::class)
+                ->only(['index', 'store', 'destroy'])
+                ->parameters(['keuangan-komite' => 'keuanganKomite']);
+        });
+
+        // Menu Admin/Guru TAUD (Komite tidak dapat mengakses)
+        Route::middleware(['role:Super Admin|Kepala Sekolah|Guru'])->group(function () {
+            Route::get('/', [TaudAdminController::class, 'dashboard'])->name('dashboard');
+
+            // Tahun Akademik TAUD (Data Krusial)
+            Route::get('/tahun-ajaran', [TaudTahunAkademikController::class, 'index'])->name('tahun-ajaran.index');
+            Route::post('/tahun-ajaran', [TaudTahunAkademikController::class, 'store'])->name('tahun-ajaran.store');
+            Route::put('/tahun-ajaran/{tahunAkademik}', [TaudTahunAkademikController::class, 'update'])->name('tahun-ajaran.update');
+            Route::post('/tahun-ajaran/{tahunAkademik}/activate', [TaudTahunAkademikController::class, 'activate'])->name('tahun-ajaran.activate');
+            Route::delete('/tahun-ajaran/{tahunAkademik}', [TaudTahunAkademikController::class, 'destroy'])->name('tahun-ajaran.destroy');
+
+            // Data Master TAUD: Kelas, Guru, Siswa, Alumni
+            Route::resource('kelas', TaudKelasController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['kelas' => 'kela']);
+            Route::resource('guru', TaudGuruController::class)->only(['index', 'store', 'update', 'destroy']);
+            Route::resource('siswa', TaudSiswaController::class)->only(['index', 'store', 'update', 'destroy']);
+            Route::get('/alumni', [TaudAlumniController::class, 'index'])->name('alumni.index');
+
+            // Akademik TAUD: Absensi & Kenaikan Kelas
+            Route::get('/absensi', [TaudAbsensiController::class, 'index'])->name('absensi.index');
+            Route::post('/absensi', [TaudAbsensiController::class, 'store'])->name('absensi.store');
+            Route::get('/kenaikan-kelas', [TaudKenaikanKelasController::class, 'index'])->name('kenaikan-kelas.index');
+            Route::post('/kenaikan-kelas', [TaudKenaikanKelasController::class, 'process'])->name('kenaikan-kelas.process');
+
+            // PPDB TAUD
+            Route::get('/ppdb', [TaudPpdbController::class, 'index'])->name('ppdb.index');
+            Route::get('/ppdb/{id}', [TaudPpdbController::class, 'show'])->name('ppdb.show');
+            Route::post('/ppdb/{id}/terima', [TaudPpdbController::class, 'terima'])->name('ppdb.terima');
+            Route::post('/ppdb/{id}/tolak', [TaudPpdbController::class, 'tolak'])->name('ppdb.tolak');
+
+            // Absensi Guru TAUD
+            Route::get('/absensi-guru', [TaudAbsensiGuruController::class, 'index'])->name('absensi-guru.index');
+            Route::post('/absensi-guru', [TaudAbsensiGuruController::class, 'store'])->name('absensi-guru.store');
+            Route::delete('/absensi-guru/{absensi}', [TaudAbsensiGuruController::class, 'destroy'])->name('absensi-guru.destroy');
+
+            // Kelola Konten TAUD: Berita & Ruang Edukasi Orang Tua
+            Route::resource('berita', TaudBeritaController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['berita' => 'beritum']);
+            Route::get('/parenting', [TaudMateriParentingController::class, 'index'])->name('parenting.index');
+            Route::post('/parenting', [TaudMateriParentingController::class, 'store'])->name('parenting.store');
+            Route::delete('/parenting/{parenting}', [TaudMateriParentingController::class, 'destroy'])->name('parenting.destroy');
+
+            // Keuangan TAUD: Kategori & Buku Kas / SPP Multi-Bulan
+            Route::prefix('keuangan')->name('keuangan.')->group(function () {
+                Route::resource('kategori', TaudKategoriTransaksiController::class)->only(['index', 'store', 'update', 'destroy']);
+                Route::get('transaksi/get-spp/{id}', [TaudTransaksiController::class, 'getSppSantri'])->name('transaksi.getSpp');
+                Route::resource('transaksi', TaudTransaksiController::class)->only(['index', 'create', 'store', 'destroy']);
+            });
+
+            Route::get('/{module}', [TaudAdminController::class, 'module'])->name('module');
+        });
     });
 });
 

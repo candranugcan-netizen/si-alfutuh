@@ -7,7 +7,7 @@
     <meta name="description" content="Portal Resmi & Sistem Informasi Akademik RA Islam Al Futuh Semin, Gunungkidul. Membina generasi cerdas, mandiri, dan berakhlakul karimah.">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="{{ asset('img/logo.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('img/logo_ra.png') }}">
 
     <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -671,28 +671,11 @@
 </head>
 <body id="page-top">
 
-    <!-- Top Info Bar -->
-    <div class="top-info-bar py-2 d-none d-md-block">
-        <div class="container px-4">
-            <div class="d-flex justify-content-between align-items-center">
-                <div class="d-flex align-items-center gap-4">
-                    <span><i class="bi-geo-alt text-warning me-1"></i> Semin, Gunungkidul, D.I. Yogyakarta</span>
-                    <span><i class="bi-clock text-warning me-1"></i> Jam Belajar: Senin - Jumat (07.00 - 12.00 WIB)</span>
-                </div>
-                <div class="d-flex align-items-center gap-3">
-                    <a href="https://wa.me/6285864480331" target="_blank"><i class="bi-whatsapp text-success me-1"></i> 0858-6448-0331</a>
-                    <span class="opacity-25">|</span>
-                    <a href="{{ route('login') }}"><i class="bi-box-arrow-in-right text-warning me-1"></i> Masuk Sistem</a>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Navigation Bar -->
     <nav class="navbar navbar-expand-lg navbar-custom sticky-top" id="mainNav">
         <div class="container px-4">
             <a class="navbar-brand d-flex align-items-center" href="#page-top">
-                <img src="{{ asset('img/logo.png') }}" alt="Logo RA Al Futuh" width="46" height="46" class="me-2 rounded-circle border border-2 border-success-subtle shadow-sm" style="object-fit: contain;">
+                <img src="{{ asset('img/logo_ra.png') }}" alt="Logo RA Al Futuh" width="46" height="46" class="me-2 rounded-circle border border-2 border-success-subtle shadow-sm" style="object-fit: contain;">
                 <div>
                     <span class="font-heading fw-extrabold text-success d-block lh-1 fs-4">RA ISLAM AL FUTUH</span>
                     <span class="text-muted text-uppercase fw-semibold" style="font-size: 0.65rem; letter-spacing: 0.08em;">Pondasi Generasi Qur'ani</span>
@@ -710,6 +693,7 @@
                     <li class="nav-item"><a class="nav-link" href="#keunggulan">Keunggulan</a></li>
                     <li class="nav-item"><a class="nav-link" href="#berita">Kabar Sekolah</a></li>
                     <li class="nav-item"><a class="nav-link" href="#faq">FAQ</a></li>
+                    <li class="nav-item"><a class="nav-link text-warning" href="{{ route('home') }}"><i class="bi-grid me-1"></i>Jenjang</a></li>
                     <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
                         <a class="btn btn-brand-gold py-2 px-3 fs-6 d-inline-flex align-items-center gap-2" href="#ppdb">
                             <i class="bi-pencil-square"></i>
@@ -801,7 +785,7 @@
                         <!-- Main Showcase Card -->
                         <div class="hero-main-card">
                             <div class="p-3 mb-3">
-                                <img src="{{ asset('img/logo.png') }}" class="hero-logo-img" alt="Logo Resmi RA Al Futuh">
+                                <img src="{{ asset('img/logo_ra.png') }}" class="hero-logo-img" alt="Logo Resmi RA Al Futuh">
                             </div>
                             <h4 class="font-heading fw-bold text-dark mb-1">RA ISLAM AL FUTUH</h4>
                             <p class="text-muted small mb-3">Membentuk Generasi Sholeh, Cerdas, dan Mandiri</p>
@@ -1345,7 +1329,7 @@
             <div class="row g-4 justify-content-between">
                 <div class="col-lg-4 col-md-6">
                     <div class="d-flex align-items-center gap-3 mb-3">
-                        <img src="{{ asset('img/logo.png') }}" alt="Logo RA Al Futuh" width="50" height="50" class="rounded-circle bg-white p-1">
+                        <img src="{{ asset('img/logo_ra.png') }}" alt="Logo RA Al Futuh" width="50" height="50" class="rounded-circle bg-white p-1">
                         <div>
                             <h5 class="text-white fw-bold mb-0 font-heading">RA ISLAM AL FUTUH</h5>
                             <span class="text-warning small fw-semibold">Pondasi Generasi Qur'ani & Berakhlak Mulia</span>

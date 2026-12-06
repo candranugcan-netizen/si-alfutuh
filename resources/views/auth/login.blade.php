@@ -12,11 +12,11 @@
                             <!-- Header Logo & Nama -->
                             <div class="d-flex align-items-center gap-3 mb-4">
                                 <div class="bg-white rounded-circle p-2 shadow-sm d-flex align-items-center justify-content-center" style="width: 58px; height: 58px;">
-                                    <img src="{{ asset('img/logo.png') }}" alt="Logo RA Al Futuh" style="width: 44px; height: 44px; object-fit: contain;">
+                                    <img src="{{ asset('img/logo.png') }}" alt="Logo Sekolah Islam Al Futuh" style="width: 44px; height: 44px; object-fit: contain;">
                                 </div>
                                 <div>
-                                    <h4 class="font-heading fw-bold text-white mb-0 lh-1">RA ISLAM AL FUTUH</h4>
-                                    <small class="text-warning text-uppercase fw-semibold" style="font-size: 0.68rem; letter-spacing: 0.08em;">Pondasi Generasi Qur'ani</small>
+                                    <h4 class="font-heading fw-bold text-white mb-0 lh-1">SEKOLAH ISLAM AL FUTUH</h4>
+                                    <small class="text-warning text-uppercase fw-semibold" style="font-size: 0.68rem; letter-spacing: 0.08em;">TAUD &amp; RA Al Futuh Semin</small>
                                 </div>
                             </div>
 
@@ -27,7 +27,7 @@
                             </div>
 
                             <p class="text-white-50 small mb-4 lh-base">
-                                Akses tunggal untuk Pendidik, Staf Administrasi, Bendahara Komite, dan Wali Murid RA Islam Al Futuh.
+                                Akses tunggal untuk Pendidik, Staf Administrasi, Bendahara Komite, dan Wali Murid Sekolah Islam Al Futuh (TAUD &amp; RA).
                             </p>
 
                             <!-- Fitur Unggulan -->
@@ -79,9 +79,9 @@
 
                             <!-- Header Mobile (Hanya Tampil di Layar Kecil) -->
                             <div class="d-lg-none text-center mb-4 pb-3 border-bottom">
-                                <img src="{{ asset('img/logo.png') }}" alt="Logo RA Al Futuh" width="60" height="60" class="mb-2" style="object-fit: contain;">
-                                <h4 class="font-heading fw-bold mb-0 text-dark">RA ISLAM AL FUTUH</h4>
-                                <small class="text-muted">Sistem Informasi Manajemen Sekolah</small>
+                                <img src="{{ asset('img/logo.png') }}" alt="Logo Sekolah Islam Al Futuh" width="60" height="60" class="mb-2" style="object-fit: contain;">
+                                <h4 class="font-heading fw-bold mb-0 text-dark">SEKOLAH ISLAM AL FUTUH</h4>
+                                <small class="text-muted">Sistem Informasi Manajemen Sekolah (TAUD &amp; RA)</small>
                             </div>
 
                             <div class="mb-4">
@@ -168,7 +168,7 @@
                                             Ingat Saya
                                         </label>
                                     </div>
-                                    <a href="https://wa.me/6285864480331?text=Halo%20Admin%20RA%20Al%20Futuh,%20saya%20butuh%20bantuan%20login%20akun" 
+                                    <a href="https://wa.me/6285864480331?text=Halo%20Admin%20Sekolah%20Islam%20Al%20Futuh,%20saya%20butuh%20bantuan%20login%20akun" 
                                        target="_blank" 
                                        class="text-decoration-none small text-success fw-semibold d-inline-flex align-items-center gap-1 hover-green">
                                         <i class="bi-whatsapp"></i> Butuh Bantuan?
@@ -186,12 +186,12 @@
                         <div class="mt-4 pt-4 border-top text-center text-muted small">
                             <div class="mb-2">
                                 Calon wali murid belum terdaftar? 
-                                <a href="{{ url('/#ppdb') }}" class="text-success fw-bold text-decoration-none hover-green">
-                                    Formulir PPDB Online <i class="bi-arrow-right"></i>
+                                <a href="{{ route('home') }}" class="text-success fw-bold text-decoration-none hover-green">
+                                    Pilih Jenjang &amp; Daftar PPDB <i class="bi-arrow-right"></i>
                                 </a>
                             </div>
                             <span class="text-secondary" style="font-size: 0.75rem;">
-                                &copy; {{ date('Y') }} RA Islam Al Futuh Semin, Gunungkidul. Hak Cipta Dilindungi.
+                                &copy; {{ date('Y') }} Sekolah Islam Al Futuh Semin, Gunungkidul. Hak Cipta Dilindungi.
                             </span>
                         </div>
                     </div>

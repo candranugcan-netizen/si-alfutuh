@@ -12,6 +12,10 @@
                 <img class="img-profile rounded-circle" src="{{ asset('sbadmin/img/undraw_profile.svg') }}">
             </a>
             <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+                <a class="dropdown-item" href="{{ route('admin.portal') }}">
+                    <i class="fas fa-exchange-alt fa-sm fa-fw mr-2 text-success"></i>
+                    Pilih Jenjang (TAUD / RA)
+                </a>
                 <a class="dropdown-item" href="#">
                     <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
                     Profil

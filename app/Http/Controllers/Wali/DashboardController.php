@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\OrangTua;
 use App\Models\Siswa;
+use App\Models\TaudSiswa;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
 {
@@ -48,6 +50,21 @@ class DashboardController extends Controller
         ->where('orang_tua_id', $orangTua->id)
         ->get();
 
-        return view('wali.index', compact('orangTua', 'siswaList', 'bulan', 'tahun'));
+        $taudSiswaList = Schema::hasTable('taud_siswa')
+            ? TaudSiswa::with([
+                'kelas',
+                'tahunAkademik',
+                'transaksi.kategori',
+                'absensi' => function ($q) use ($bulan, $tahun) {
+                    $q->whereMonth('tanggal', $bulan)
+                      ->whereYear('tanggal', $tahun)
+                      ->orderBy('tanggal', 'desc');
+                }
+            ])
+            ->where('orang_tua_id', $orangTua->id)
+            ->get()
+            : collect();
+
+        return view('wali.index', compact('orangTua', 'siswaList', 'taudSiswaList', 'bulan', 'tahun'));
     }
 }

@@ -36,13 +36,16 @@ class AuthController extends Controller
                 return redirect()->route('wali.dashboard');
             }
 
-            // 2. Pengalihan untuk Komite (langsung ke kas komite)
+            // 2. Pengalihan untuk Komite (pisahkan Komite TAUD dan Komite RA)
             if ($user->hasRole('Komite')) {
+                if ($user->email === 'komitetaud@alfutuh.com') {
+                    return redirect()->route('taud.admin.keuangan-komite.index');
+                }
                 return redirect()->route('keuangan-komite.index');
             }
 
-            // 3. Pengalihan default untuk Super Admin, Guru, & Role lainnya
-            return redirect()->intended('/dashboard');
+            // 3. Pengalihan default untuk Super Admin, Kepala Sekolah, Guru, & Role lainnya ke halaman pilihan jenjang
+            return redirect()->intended(route('admin.portal'));
         }
 
         return back()->withErrors([

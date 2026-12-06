@@ -25,11 +25,13 @@
             <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-filter"></i> Filter Absen</button>
         </form>
     </div>
-    @if($siswaList->isEmpty())
+    @if($siswaList->isEmpty() && (!isset($taudSiswaList) || $taudSiswaList->isEmpty()))
         <div class="alert alert-warning">
             Belum ada data anak yang dikaitkan dengan akun Anda. Silakan hubungi Tata Usaha.
         </div>
-    @else
+    @endif
+
+    @if($siswaList->isNotEmpty())
         <ul class="nav nav-pills mb-4" id="pills-tab" role="tablist">
             @foreach($siswaList as $index => $siswa)
                 <li class="nav-item" role="presentation">
@@ -320,6 +322,86 @@
                     </div>
                 </div>
             @endforeach
+        </div>
+    @endif
+
+    @if(isset($taudSiswaList) && $taudSiswaList->isNotEmpty())
+        <div class="mt-4">
+            <h5 class="font-weight-bold mb-3" style="color: #9e4710;">
+                <i class="fas fa-book-open mr-2" style="color: #d96b1f;"></i>Santri TAUD Al Futuh
+            </h5>
+            <div class="row">
+                @foreach($taudSiswaList as $taudSiswa)
+                    <div class="col-lg-6 mb-4">
+                        <div class="card shadow border-0" style="border-radius: 14px; border-left: 4px solid #d96b1f !important;">
+                            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="m-0 font-weight-bold text-dark">{{ $taudSiswa->nama_siswa }}</h6>
+                                    <small class="text-muted">
+                                        Kelas: {{ $taudSiswa->kelas->nama_kelas ?? '-' }}
+                                        @if($taudSiswa->tahunAkademik)
+                                            &bull; {{ $taudSiswa->tahunAkademik->tahun_ajaran }} ({{ $taudSiswa->tahunAkademik->semester }})
+                                        @endif
+                                    </small>
+                                </div>
+                                <span class="badge badge-success">{{ $taudSiswa->status_siswa }}</span>
+                            </div>
+                            <div class="card-body">
+                                <h6 class="font-weight-bold small text-uppercase text-muted mb-2">
+                                    Rekap Kehadiran Bulan Ini
+                                </h6>
+                                @if($taudSiswa->absensi->isNotEmpty())
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-bordered mb-0 small">
+                                            <thead class="thead-light">
+                                                <tr>
+                                                    <th>Tanggal</th>
+                                                    <th>Status</th>
+                                                    <th>Keterangan</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach($taudSiswa->absensi->take(10) as $abs)
+                                                    <tr>
+                                                        <td>{{ $abs->tanggal->translatedFormat('d M Y') }}</td>
+                                                        <td>
+                                                            <span class="badge {{ $abs->status === 'Hadir' ? 'badge-success' : ($abs->status === 'Alfa' ? 'badge-danger' : 'badge-warning') }}">
+                                                                {{ $abs->status }}
+                                                            </span>
+                                                        </td>
+                                                        <td>{{ $abs->keterangan ?: '-' }}</td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                @else
+                                    <p class="text-muted small mb-0">Belum ada catatan kehadiran pada bulan yang dipilih.</p>
+                                @endif
+
+                                @php
+                                    $taudSpp = $taudSiswa->transaksi->filter(fn ($t) => $t->jenis === 'Pemasukan' && !empty($t->untuk_bulan));
+                                @endphp
+                                <hr class="my-3">
+                                <h6 class="font-weight-bold small text-uppercase text-muted mb-2">
+                                    SPP yang Telah Lunas
+                                </h6>
+                                @if($taudSpp->isNotEmpty())
+                                    <div class="d-flex flex-wrap">
+                                        @foreach($taudSpp as $trxSpp)
+                                            <span class="badge badge-success p-2 m-1">
+                                                <i class="fas fa-check-circle"></i> {{ $trxSpp->untuk_bulan }}
+                                            </span>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <p class="text-muted small mb-0">Belum ada pembayaran SPP tercatat.</p>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
         </div>
     @endif
 </div>

@@ -15,4 +15,5 @@ class OrangTua extends Model
 
     public function user(): BelongsTo { return $this->belongsTo(User::class); }
     public function siswa(): HasMany { return $this->hasMany(Siswa::class, 'orang_tua_id'); }
+    public function taudSiswa(): HasMany { return $this->hasMany(TaudSiswa::class, 'orang_tua_id'); }
 }
