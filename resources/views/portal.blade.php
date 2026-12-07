@@ -239,7 +239,19 @@
             </a>
             <div class="ms-auto">
                 @auth
-                    <a href="{{ route('dashboard') }}" class="btn btn-success rounded-pill px-4 fw-semibold btn-sm">
+                    @php
+                        $navDashboardUrl = route('admin.portal');
+                        if (!Auth::user()->hasAnyRole(['Super Admin', 'Admin', 'Kepala Sekolah', 'Guru', 'Bendahara', 'Tata Usaha'])) {
+                            if (Auth::user()->hasRole('Orang Tua')) {
+                                $navDashboardUrl = route('wali.dashboard');
+                            } elseif (Auth::user()->hasRole('Komite')) {
+                                $navDashboardUrl = Auth::user()->email === 'komitetaud@alfutuh.com'
+                                    ? route('taud.admin.keuangan-komite.index')
+                                    : route('keuangan-komite.index');
+                            }
+                        }
+                    @endphp
+                    <a href="{{ $navDashboardUrl }}" class="btn btn-success rounded-pill px-4 fw-semibold btn-sm">
                         <i class="bi-speedometer2 me-1"></i> Dashboard
                     </a>
                 @else

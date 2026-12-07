@@ -702,7 +702,19 @@
                     </li>
                     <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
                         @auth
-                            <a class="btn btn-brand-primary py-2 px-3 fs-6 d-inline-flex align-items-center gap-2" href="{{ route('dashboard') }}">
+                            @php
+                                $navDashboardUrl = route('admin.portal');
+                                if (!Auth::user()->hasAnyRole(['Super Admin', 'Admin', 'Kepala Sekolah', 'Guru', 'Bendahara', 'Tata Usaha'])) {
+                                    if (Auth::user()->hasRole('Orang Tua')) {
+                                        $navDashboardUrl = route('wali.dashboard');
+                                    } elseif (Auth::user()->hasRole('Komite')) {
+                                        $navDashboardUrl = Auth::user()->email === 'komitetaud@alfutuh.com'
+                                            ? route('taud.admin.keuangan-komite.index')
+                                            : route('keuangan-komite.index');
+                                    }
+                                }
+                            @endphp
+                            <a class="btn btn-brand-primary py-2 px-3 fs-6 d-inline-flex align-items-center gap-2" href="{{ $navDashboardUrl }}">
                                 <i class="bi-speedometer2"></i>
                                 <span>Dashboard</span>
                             </a>
