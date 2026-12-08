@@ -205,15 +205,17 @@
         .ttd-table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 20px;
+            margin-top: 15px;
+            page-break-inside: avoid;
         }
         .ttd-table td {
             vertical-align: top;
             text-align: center;
             padding: 4px;
+            font-size: 10.5px;
         }
         .ttd-space {
-            height: 55px;
+            height: 48px;
         }
 
         .no-print {
@@ -501,7 +503,6 @@
         <table class="element-body-table">
             <tr>
                 <td class="element-text-col">
-                    <span style="font-size: 12px; color: #0b3d20; font-weight: bold;">ٱلْحَمْدُ لِلَّٰهِ رَبِّ ٱلْعَالَمِينَ</span>
                     {!! nl2br(e($erapor->narasi_agama_display)) !!}
                 </td>
                 <td class="element-photo-col">
@@ -522,7 +523,7 @@
         <table class="element-body-table">
             <tr>
                 <td class="element-text-col">
-                    {!! nl2br(e($erapor->narasi_jati_diri ?? 'Ananda menunjukkan perkembangan yang baik dalam nilai karakter Cinta Diri Sendiri dan Sesama. Ananda terbiasa bertanggung jawab menyelesaikan kegiatan sampai tuntas dan merapikan mainan ke tempat semula. Ananda memiliki kepedulian yang tinggi dan suka membantu teman-temannya di kelas.')) !!}
+                    {!! nl2br(e($erapor->narasi_jati_diri_display)) !!}
                 </td>
                 <td class="element-photo-col">
                     @if(!empty($fotoMap['foto_jati_diri_1']))
@@ -544,7 +545,7 @@
         <table class="element-body-table">
             <tr>
                 <td class="element-text-col">
-                    {!! nl2br(e($erapor->narasi_literasi_steam ?? 'Alhamdulillah Ananda sudah menunjukkan perkembangan yang sangat baik dalam elemen Dasar-dasar Literasi, Matematika, Sains, Teknologi, Rekayasa, dan Seni. Ananda mampu mengenali bentuk, menyusun huruf A-Z, dan membuat karya dengan media loose parts secara kreatif (misal: membuat figura taman bunga). Semangat belajar ananda tampak kuat saat observasi lingkungan.')) !!}
+                    {!! nl2br(e($erapor->narasi_literasi_steam_display)) !!}
                 </td>
                 <td class="element-photo-col">
                     @if(!empty($fotoMap['foto_literasi_steam_1']))
@@ -569,7 +570,7 @@
                             Tema: {{ $erapor->tema_projek }}
                         </div>
                     @endif
-                    {!! nl2br(e($erapor->narasi_projek ?? 'Dalam kegiatan kokurikuler melalui Pembelajaran Berbasis Projek dengan tema "Aku Cinta Indonesia" dan "Gigiku Sehat", ananda menunjukkan keaktifan, fokus, dan kerja sama yang sangat membanggakan dalam menyelesaikan setiap tahapan projek bersama bunda dan teman-temannya.')) !!}
+                    {!! nl2br(e($erapor->narasi_projek_display)) !!}
                 </td>
                 <td class="element-photo-col">
                     @if(!empty($fotoMap['foto_projek_1']))
@@ -682,8 +683,8 @@
         @endif
     </div>
 
-    <!-- TANDA TANGAN 3 PIHAK LENGKAP -->
-    <table class="ttd-table" style="margin-top: 25px;">
+    <!-- TANDA TANGAN 3 PIHAK LENGKAP DALAM 1 HALAMAN -->
+    <table class="ttd-table">
         <tr>
             <td width="33%">
                 Mengetahui,<br>

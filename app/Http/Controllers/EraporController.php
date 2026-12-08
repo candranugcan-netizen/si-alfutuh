@@ -144,6 +144,7 @@ class EraporController extends Controller
                 'nilai' => 'nullable|array',
                 'selected_indikator' => 'nullable|array',
                 'indikator_selection_present' => 'nullable',
+                'indikator_payload' => 'nullable|string',
                 'active_tab' => 'nullable|string',
             ]);
 
