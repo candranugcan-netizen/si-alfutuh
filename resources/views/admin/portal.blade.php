@@ -59,6 +59,14 @@
             border-color: #15803d;
             box-shadow: 0 20px 40px -12px rgba(21, 128, 61, 0.22);
         }
+        .portal-card-academy {
+            border-top: 6px solid #0f3b5c;
+        }
+        .portal-card-academy:hover {
+            transform: translateY(-5px);
+            border-color: #0f3b5c;
+            box-shadow: 0 20px 40px -12px rgba(15, 59, 92, 0.22);
+        }
         .logo-box {
             width: 72px;
             height: 72px;
@@ -102,6 +110,19 @@
             background-color: #14532d;
             color: #ffffff;
         }
+        .btn-academy {
+            background-color: #0f3b5c;
+            color: #ffffff;
+            border: none;
+            border-radius: 9999px;
+            padding: 0.85rem 1.5rem;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+        .btn-academy:hover {
+            background-color: #0b2438;
+            color: #ffffff;
+        }
     </style>
 </head>
 <body>
@@ -137,13 +158,13 @@
                 </span>
                 <h1 class="fw-bold mb-2">Pilih Dashboard Pengelolaan</h1>
                 <p class="text-muted mx-auto mb-0" style="max-width: 600px;">
-                    Silakan pilih unit sekolah yang ingin Anda kelola saat ini. Anda dapat berpindah antara dashboard TAUD dan RA kapan saja.
+                    Silakan pilih unit sekolah yang ingin Anda kelola saat ini. Anda dapat berpindah antara dashboard TAUD, RA, dan Online Academy kapan saja.
                 </p>
             </div>
 
             <div class="row g-4 justify-content-center align-items-stretch">
                 <!-- TAUD Al Futuh -->
-                <div class="col-lg-5 col-md-6">
+                <div class="col-lg-4 col-md-6">
                     <div class="portal-card portal-card-taud">
                         <div>
                             <div class="d-flex align-items-center justify-content-between mb-4">
@@ -170,7 +191,7 @@
                 </div>
 
                 <!-- RA Al Futuh -->
-                <div class="col-lg-5 col-md-6">
+                <div class="col-lg-4 col-md-6">
                     <div class="portal-card portal-card-ra">
                         <div>
                             <div class="d-flex align-items-center justify-content-between mb-4">
@@ -191,6 +212,33 @@
 
                         <a href="{{ route('dashboard') }}" class="btn btn-ra w-100 d-inline-flex align-items-center justify-content-center gap-2 shadow-sm">
                             <span>Masuk ke Dashboard RA</span>
+                            <i class="bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Al Futuh Online Academy -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="portal-card portal-card-academy">
+                        <div>
+                            <div class="d-flex align-items-center justify-content-between mb-4">
+                                <div class="logo-box" style="background-color: #ffffff; border: 2px solid #bfdbfe; padding: 4px;">
+                                    <img src="{{ asset('img/logo_academy.jpeg') }}" alt="Logo Al Futuh Online Academy">
+                                </div>
+                                <span class="badge rounded-pill px-3 py-2 fw-bold" style="background: #eff6ff; color: #0f3b5c; border: 1px solid #bfdbfe;">
+                                    <i class="bi-laptop me-1"></i> Admin Academy
+                                </span>
+                            </div>
+
+                            <h3 class="fw-bold mb-1" style="color: #0b2438;">Dashboard Online Academy</h3>
+                            <p class="small fw-semibold mb-3" style="color: #c98a1c;">Al Futuh Online Academy</p>
+                            <p class="text-muted small mb-4">
+                                Panel pengelolaan awal (MVP) untuk program kelas daring, daftar peminatan peserta, dan informasi Al Futuh Online Academy.
+                            </p>
+                        </div>
+
+                        <a href="{{ route('academy.admin.dashboard') }}" class="btn btn-academy w-100 d-inline-flex align-items-center justify-content-center gap-2 shadow-sm">
+                            <span>Masuk ke Dashboard Academy</span>
                             <i class="bi-arrow-right"></i>
                         </a>
                     </div>

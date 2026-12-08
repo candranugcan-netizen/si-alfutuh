@@ -40,6 +40,11 @@ class FrontController extends Controller
         return view('taud.landing', compact('beritaTerbaru', 'beritaFolder'));
     }
 
+    public function academy()
+    {
+        return view('academy.landing');
+    }
+
     public function semuaBeritaTaud()
     {
         $allBerita = Schema::hasTable('taud_berita')

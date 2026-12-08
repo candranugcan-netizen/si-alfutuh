@@ -26,6 +26,8 @@ use App\Http\Controllers\RuanganController;
 use App\Http\Controllers\PeminjamanBarangController;
 use App\Http\Controllers\KeuanganKomiteController;
 use App\Http\Controllers\EraporController;
+use App\Http\Controllers\AcademyAdminController;
+use App\Http\Controllers\AcademyPublicController;
 use App\Http\Controllers\TaudAdminController;
 use App\Http\Controllers\Taud\TahunAkademikController as TaudTahunAkademikController;
 use App\Http\Controllers\Taud\KelasController as TaudKelasController;
@@ -47,6 +49,12 @@ use App\Http\Controllers\Taud\KeuanganKomiteController as TaudKeuanganKomiteCont
 Route::get('/', [FrontController::class, 'portal'])->name('home');
 Route::get('/ra', [FrontController::class, 'ra'])->name('ra.home');
 Route::get('/taud', [FrontController::class, 'taud'])->name('taud.home');
+Route::get('/academy', [AcademyPublicController::class, 'landing'])->name('academy.home');
+Route::get('/academy/belajar/{materi}', [AcademyPublicController::class, 'belajar'])->name('academy.belajar');
+Route::post('/academy/belajar/{materi}/bab/{bab}/selesai', [AcademyPublicController::class, 'selesaiBab'])->name('academy.bab.selesai');
+Route::post('/academy/belajar/{materi}/bab/{bab}/quiz', [AcademyPublicController::class, 'submitQuiz'])->name('academy.quiz.submit');
+Route::post('/academy/belajar/{materi}/ujian', [AcademyPublicController::class, 'submitUjianAkhir'])->name('academy.ujian.submit');
+Route::get('/academy/belajar/{materi}/sertifikat', [AcademyPublicController::class, 'cetakSertifikat'])->name('academy.sertifikat');
 Route::post('/taud/ppdb/daftar', [\App\Http\Controllers\Taud\PpdbController::class, 'store'])->name('taud.ppdb.store');
 Route::post('/ppdb/daftar', [PpdbController::class, 'store'])->name('ppdb.store');
 Route::get('/kabar-sekolah', [FrontController::class, 'semuaBerita'])->name('berita.semua');
@@ -357,6 +365,33 @@ Route::middleware('auth')->group(function () {
 
             Route::get('/{module}', [TaudAdminController::class, 'module'])->name('module');
         });
+    });
+
+    // Rute Admin Khusus Al Futuh Online Academy
+    Route::prefix('academy-admin')->name('academy.admin.')->middleware(['role:Super Admin|Kepala Sekolah|Guru'])->group(function () {
+        Route::get('/', [AcademyAdminController::class, 'dashboard'])->name('dashboard');
+
+        // 1. Jenjang Kelas
+        Route::post('/jenjang', [AcademyAdminController::class, 'storeJenjang'])->name('jenjang.store');
+        Route::put('/jenjang/{jenjang}', [AcademyAdminController::class, 'updateJenjang'])->name('jenjang.update');
+        Route::delete('/jenjang/{jenjang}', [AcademyAdminController::class, 'destroyJenjang'])->name('jenjang.destroy');
+
+        // 2. Materi Utama
+        Route::post('/materi', [AcademyAdminController::class, 'storeMateri'])->name('materi.store');
+        Route::get('/materi/{materi}', [AcademyAdminController::class, 'showMateri'])->name('materi.show');
+        Route::put('/materi/{materi}', [AcademyAdminController::class, 'updateMateri'])->name('materi.update');
+        Route::delete('/materi/{materi}', [AcademyAdminController::class, 'destroyMateri'])->name('materi.destroy');
+
+        // 3. Bab-bab Materi
+        Route::post('/materi/{materi}/bab', [AcademyAdminController::class, 'storeBab'])->name('bab.store');
+        Route::put('/bab/{bab}', [AcademyAdminController::class, 'updateBab'])->name('bab.update');
+        Route::delete('/bab/{bab}', [AcademyAdminController::class, 'destroyBab'])->name('bab.destroy');
+
+        // 4. Soal Quiz & Ujian Akhir + Import Excel
+        Route::get('/soal/template-excel', [AcademyAdminController::class, 'downloadTemplateSoal'])->name('soal.template');
+        Route::post('/materi/{materi}/soal', [AcademyAdminController::class, 'storeSoal'])->name('soal.store');
+        Route::post('/materi/{materi}/soal/import', [AcademyAdminController::class, 'importSoal'])->name('soal.import');
+        Route::delete('/soal/{soal}', [AcademyAdminController::class, 'destroySoal'])->name('soal.destroy');
     });
 });
 

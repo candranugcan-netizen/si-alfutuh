@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
-    <title>Sekolah Islam Al Futuh - TAUD & RA Al Futuh</title>
-    <meta name="description" content="Portal Resmi Sekolah Islam Al Futuh Semin, Gunungkidul. Pilih jenjang pendidikan: TAUD Al Futuh (Tahfidz Anak Usia Dini) dan RA Al Futuh (Raudhatul Athfal).">
+    <title>Sekolah Islam Al Futuh - TAUD, RA & Online Academy</title>
+    <meta name="description" content="Portal Resmi Sekolah Islam Al Futuh Semin, Gunungkidul. Pilih unit pendidikan: TAUD Al Futuh, RA Al Futuh, dan Al Futuh Online Academy.">
 
     <link rel="icon" type="image/png" href="{{ asset('img/logo.png') }}">
 
@@ -29,6 +29,11 @@
             --brand-orange-border: #fed7aa;
 
             --brand-gold-primary: #d97706;
+            --brand-academy-deep: #0b2d48;
+            --brand-academy-primary: #0f3b5c;
+            --brand-academy-gold: #c98a1c;
+            --brand-academy-subtle: #eff6ff;
+            --brand-academy-border: #bfdbfe;
             --text-heading: #0f172a;
             --text-body: #334155;
             --text-muted: #64748b;
@@ -122,6 +127,15 @@
             box-shadow: 0 20px 40px -10px rgba(21, 128, 61, 0.18);
         }
 
+        .unit-card-academy {
+            border-top: 6px solid var(--brand-academy-primary);
+        }
+        .unit-card-academy:hover {
+            transform: translateY(-6px);
+            border-color: var(--brand-academy-primary);
+            box-shadow: 0 20px 40px -10px rgba(15, 59, 92, 0.2);
+        }
+
         .unit-icon {
             width: 72px;
             height: 72px;
@@ -150,6 +164,12 @@
             color: var(--brand-green-primary);
             border: 2px solid var(--brand-green-border);
         }
+        .unit-icon-academy {
+            background-color: #ffffff;
+            color: var(--brand-academy-primary);
+            border: 2px solid var(--brand-academy-border);
+            padding: 4px;
+        }
 
         .unit-tag {
             display: inline-block;
@@ -169,6 +189,11 @@
             background-color: var(--brand-green-subtle);
             color: var(--brand-green-deep);
             border: 1px solid var(--brand-green-border);
+        }
+        .unit-tag-academy {
+            background-color: var(--brand-academy-subtle);
+            color: var(--brand-academy-deep);
+            border: 1px solid var(--brand-academy-border);
         }
 
         .btn-taud {
@@ -197,6 +222,21 @@
         }
         .btn-ra:hover {
             background-color: var(--brand-green-deep);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .btn-academy {
+            background-color: var(--brand-academy-primary);
+            color: #ffffff;
+            font-weight: 700;
+            border: none;
+            border-radius: 9999px;
+            padding: 0.9rem 1.75rem;
+            transition: all 0.25s ease;
+        }
+        .btn-academy:hover {
+            background-color: var(--brand-academy-deep);
             color: #ffffff;
             transform: translateY(-1px);
         }
@@ -278,7 +318,7 @@
 
             <div class="row g-4 justify-content-center align-items-stretch">
                 <!-- Pilihan 1: TAUD Al Futuh -->
-                <div class="col-lg-5 col-md-6">
+                <div class="col-lg-4 col-md-6">
                     <div class="unit-card unit-card-taud">
                         <div>
                             <div class="d-flex align-items-center justify-content-between mb-4">
@@ -312,7 +352,7 @@
                 </div>
 
                 <!-- Pilihan 2: RA Al Futuh -->
-                <div class="col-lg-5 col-md-6">
+                <div class="col-lg-4 col-md-6">
                     <div class="unit-card unit-card-ra">
                         <div>
                             <div class="d-flex align-items-center justify-content-between mb-4">
@@ -340,6 +380,40 @@
 
                         <a href="{{ route('ra.home') }}" class="btn btn-ra w-100 d-inline-flex align-items-center justify-content-center gap-2 shadow-sm">
                             <span>Masuk ke Halaman RA Al Futuh</span>
+                            <i class="bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Pilihan 3: Al Futuh Online Academy -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="unit-card unit-card-academy">
+                        <div>
+                            <div class="d-flex align-items-center justify-content-between mb-4">
+                                <div class="unit-icon unit-icon-academy">
+                                    <img src="{{ asset('img/logo_academy.jpeg') }}" alt="Logo Al Futuh Online Academy">
+                                </div>
+                                <span class="unit-tag unit-tag-academy">
+                                    <i class="bi-laptop me-1"></i> Kelas Daring Terbimbing
+                                </span>
+                            </div>
+
+                            <h2 class="fw-bold mb-1" style="color: var(--brand-academy-deep);">Al Futuh Online Academy</h2>
+                            <p class="fw-semibold small mb-3" style="color: var(--brand-academy-gold);">Pembelajaran Daring Islami</p>
+
+                            <p class="text-muted mb-4">
+                                Program pembelajaran daring terstruktur untuk tahsin Al-Qur'an, kajian adab dan parenting islami, serta penguatan literasi dasar anak bersama pengajar Sekolah Islam Al Futuh.
+                            </p>
+
+                            <ul class="list-unstyled small text-body d-flex flex-column gap-2 mb-4">
+                                <li><i class="bi-check-circle-fill me-2" style="color: var(--brand-academy-primary);"></i> Bimbingan Tahsin & Tahfidz Interaktif Daring</li>
+                                <li><i class="bi-check-circle-fill me-2" style="color: var(--brand-academy-gold);"></i> Kelas Parenting & Adab Keluarga Muslim</li>
+                                <li><i class="bi-check-circle-fill me-2" style="color: var(--brand-academy-primary);"></i> Jadwal Fleksibel dengan Pendampingan Langsung</li>
+                            </ul>
+                        </div>
+
+                        <a href="{{ route('academy.home') }}" class="btn btn-academy w-100 d-inline-flex align-items-center justify-content-center gap-2 shadow-sm">
+                            <span>Masuk ke Online Academy</span>
                             <i class="bi-arrow-right"></i>
                         </a>
                     </div>
