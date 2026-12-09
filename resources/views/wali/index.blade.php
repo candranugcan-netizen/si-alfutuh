@@ -193,24 +193,12 @@
                                                             <td class="font-weight-bold">{{ $r->tahunAjaran->nama ?? '-' }}</td>
                                                             <td>Semester {{ $r->semester }}</td>
                                                             <td>
-                                                                @if($r->status == 'Final')
-                                                                    <span class="badge badge-success"><i class="fas fa-check"></i> Siap Cetak</span>
-                                                                @else
-                                                                    <span class="badge badge-warning text-dark"><i class="fas fa-clock"></i> Draft</span>
-                                                                @endif
+                                                                <span class="badge badge-success"><i class="fas fa-check"></i> Siap Cetak</span>
                                                             </td>
                                                             <td>
-                                                                <div class="btn-group btn-group-sm">
-                                                                    <a href="{{ route('erapor.cetakIndikator', $r->id) }}" target="_blank" class="btn btn-danger btn-sm" title="e-Rapor Indikator Format Lampiran">
-                                                                        <i class="fas fa-file-pdf"></i> e-Rapor Indikator
-                                                                    </a>
-                                                                    <a href="{{ route('erapor.cetakPerkembangan', $r->id) }}" target="_blank" class="btn btn-success btn-sm" title="Laporan Perkembangan & Foto Bukti">
-                                                                        <i class="fas fa-camera"></i> Foto Perkembangan
-                                                                    </a>
-                                                                    <a href="{{ route('erapor.cetakLengkap', $r->id) }}" target="_blank" class="btn btn-primary btn-sm" title="Bundel Lengkap">
-                                                                        <i class="fas fa-book"></i> Bundel Lengkap
-                                                                    </a>
-                                                                </div>
+                                                                <a href="{{ route('erapor.cetakLengkap', $r->id) }}" target="_blank" class="btn btn-primary btn-sm" title="Cetak bundel rapor penuh">
+                                                                    <i class="fas fa-book"></i> Cetak Bundel Rapor Penuh
+                                                                </a>
                                                             </td>
                                                         </tr>
                                                     @endforeach

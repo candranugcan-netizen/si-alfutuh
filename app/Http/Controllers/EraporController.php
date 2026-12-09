@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Erapor;
 use App\Models\Guru;
 use App\Models\Kelas;
+use App\Models\OrangTua;
 use App\Models\Siswa;
 use App\Models\TahunAjaran;
 use App\Services\EraporService;
@@ -16,6 +17,35 @@ use Illuminate\Support\Facades\Storage;
 class EraporController extends Controller
 {
     protected $eraporService;
+
+    private function authorizeEraporForCurrentUser(Erapor $erapor, bool $bundelLengkapOnly = false): void
+    {
+        $user = auth()->user();
+        if (!$user) {
+            abort(401);
+        }
+
+        if (!$user->hasRole('Orang Tua')) {
+            return;
+        }
+
+        $erapor->loadMissing('siswa');
+
+        if ($erapor->status !== 'Final') {
+            abort(403, 'Rapor masih dalam status draft dan belum dapat dicetak.');
+        }
+
+        $orangTua = OrangTua::where('user_id', $user->id)->first();
+        if (!$orangTua || !$erapor->siswa || (int) $erapor->siswa->orang_tua_id !== (int) $orangTua->id) {
+            abort(403, 'Anda tidak memiliki akses untuk mencetak rapor ini.');
+        }
+
+        if ($bundelLengkapOnly) {
+            return;
+        }
+
+        abort(403, 'Halaman ortu hanya dapat mencetak bundel rapor penuh.');
+    }
 
     public function __construct(EraporService $eraporService)
     {
@@ -317,6 +347,8 @@ class EraporController extends Controller
      */
     public function cetakIndikator(Erapor $erapor, Request $request)
     {
+        $this->authorizeEraporForCurrentUser($erapor);
+
         $erapor->load([
             'siswa.kelas',
             'siswa.orangTua',
@@ -350,6 +382,8 @@ class EraporController extends Controller
      */
     public function cetakLaporanPerkembangan(Erapor $erapor, Request $request)
     {
+        $this->authorizeEraporForCurrentUser($erapor);
+
         $erapor->load(['siswa.kelas', 'siswa.orangTua', 'tahunAjaran']);
 
         $logoPath = public_path('img/logo_ra.png');
@@ -387,6 +421,8 @@ class EraporController extends Controller
      */
     public function cetakLengkap(Erapor $erapor, Request $request)
     {
+        $this->authorizeEraporForCurrentUser($erapor, true);
+
         $erapor->load([
             'siswa.kelas',
             'siswa.orangTua',
