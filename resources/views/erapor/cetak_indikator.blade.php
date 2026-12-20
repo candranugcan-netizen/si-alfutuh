@@ -164,15 +164,17 @@
         .ttd-table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 25px;
+            margin-top: 15px;
+            page-break-inside: avoid;
         }
         .ttd-table td {
             vertical-align: top;
             text-align: center;
-            padding: 5px;
+            padding: 4px;
+            font-size: 10.5px;
         }
         .ttd-space {
-            height: 60px;
+            height: 48px;
         }
 
         /* Tombol Cetak Browser */
@@ -547,19 +549,28 @@
         @endif
     </div>
 
-    <table class="ttd-table" style="margin-top: 25px;">
+    <!-- TANDA TANGAN 3 PIHAK DALAM 1 HALAMAN -->
+    <table class="ttd-table">
         <tr>
-            <td width="50%">
-                <br>
+            <td width="33%">
+                Mengetahui,<br>
                 Orang Tua / Wali<br>
                 <div class="ttd-space"></div>
-                ...............................................
+                <strong>..........................................</strong>
             </td>
-            <td width="50%">
+            <td width="34%">
+                Mengetahui,<br>
+                Kepala RA Al Futuh<br>
+                <div class="ttd-space"></div>
+                <strong>{{ $erapor->nama_kepala_sekolah ?? 'Pradita Ovi Agustina, S.Pd' }}</strong><br>
+                NIP. {{ $erapor->nip_kepala_sekolah ?? '-' }}
+            </td>
+            <td width="33%">
                 {{ $erapor->tempat_cetak ?? 'Semin' }}, {{ $erapor->tanggal_rapor ? \Carbon\Carbon::parse($erapor->tanggal_rapor)->translatedFormat('d F Y') : '16 Juni 2025' }}<br>
                 Guru Kelas<br>
                 <div class="ttd-space"></div>
-                <strong>{{ $erapor->nama_guru_kelas ?? 'Ati Aturahmi' }}</strong>
+                <strong>{{ $erapor->nama_guru_kelas ?? 'Ati Aturahmi' }}</strong><br>
+                NIP. {{ $erapor->nip_guru_kelas ?? '-' }}
             </td>
         </tr>
     </table>

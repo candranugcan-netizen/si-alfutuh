@@ -37,7 +37,9 @@ class DashboardController extends Controller
                 $q->latest('tanggal')->take(5);
             },
             'erapor' => function($q) {
-                $q->with('tahunAjaran')->latest();
+                $q->where('status', 'Final')
+                  ->with('tahunAjaran')
+                  ->latest();
             },
             'transaksi.kategoriTransaksi',
 

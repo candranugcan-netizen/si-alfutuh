@@ -254,20 +254,35 @@ class EraporService
             $erapor->fill($data);
             $erapor->save();
 
+            // Prioritaskan payload JSON indikator jika tersedia agar kebal terhadap batas max_input_vars PHP
+            $nilaiInput = $data['nilai'] ?? null;
+            $selectedInput = $data['selected_indikator'] ?? null;
+            if (!empty($data['indikator_payload'])) {
+                $decoded = json_decode($data['indikator_payload'], true);
+                if (is_array($decoded)) {
+                    if (isset($decoded['nilai']) && is_array($decoded['nilai'])) {
+                        $nilaiInput = $decoded['nilai'];
+                    }
+                    if (isset($decoded['selected_indikator']) && is_array($decoded['selected_indikator'])) {
+                        $selectedInput = $decoded['selected_indikator'];
+                    }
+                }
+            }
+
             // Update nilai-nilai indikator
-            if (isset($data['nilai']) && is_array($data['nilai'])) {
-                foreach ($data['nilai'] as $nilaiId => $val) {
+            if (is_array($nilaiInput)) {
+                foreach ($nilaiInput as $nilaiId => $val) {
                     $cleanVal = in_array($val, ['BB', 'MB', 'BSH', '-']) ? $val : '-';
-                    EraporNilai::where('id', $nilaiId)
+                    EraporNilai::where('id', (int) $nilaiId)
                         ->where('erapor_id', $erapor->id)
                         ->update(['nilai' => $cleanVal]);
                 }
             }
 
             // Update seleksi indikator yang akan dicetak di rapor
-            if (isset($data['indikator_selection_present'])) {
-                $selectedIds = isset($data['selected_indikator']) && is_array($data['selected_indikator'])
-                    ? array_map('intval', $data['selected_indikator'])
+            if (isset($data['indikator_selection_present']) || !empty($data['indikator_payload'])) {
+                $selectedIds = is_array($selectedInput)
+                    ? array_map('intval', $selectedInput)
                     : [];
 
                 // Set semua indikator rapor ini menjadi tidak terpilih terlebih dahulu
@@ -280,6 +295,8 @@ class EraporService
                         ->update(['is_selected' => true]);
                 }
             }
+
+            $erapor->touch();
 
             return $erapor;
         });

@@ -131,7 +131,8 @@
         .ttd-table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 20px;
+            margin-top: 14px;
+            page-break-inside: avoid;
         }
         .ttd-table td {
             vertical-align: top;
@@ -140,7 +141,7 @@
             font-size: 10.5px;
         }
         .ttd-space {
-            height: 55px;
+            height: 48px;
         }
 
         /* Tombol Cetak Browser */
@@ -208,7 +209,6 @@
         <table class="element-body-table">
             <tr>
                 <td class="element-text-col">
-                    <span class="arabic-inline">ٱلْحَمْدُ لِلَّٰهِ رَبِّ ٱلْعَالَمِينَ</span>
                     {!! nl2br(e($erapor->narasi_agama_display)) !!}
                 </td>
                 <td class="element-photo-col">

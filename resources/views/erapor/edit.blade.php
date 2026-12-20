@@ -154,6 +154,7 @@
         @csrf
         @method('PUT')
         <input type="hidden" name="active_tab" id="activeTabInput" value="{{ request('tab', 'tab-identitas') }}">
+        <input type="hidden" name="indikator_payload" id="indikatorPayloadInput" value="">
 
         <div class="card shadow">
             <!-- Navigation Tabs -->
@@ -524,7 +525,7 @@
                                 <div class="row">
                                     <div class="col-lg-8">
                                         <label class="font-weight-bold small">Narasi Deskriptif Perkembangan</label>
-                                        <textarea name="narasi_agama" class="form-control mb-3" rows="7" placeholder="Contoh: الْحَمْدُ لِلَّٰهِ رَبِّ ٱلْعَالَمِينَ pada semester ini, Ananda menunjukkan perkembangan yang baik pada nilai karakter Cinta Allah dan Rasul-Nya... Ananda hafal surat pendek (At-Takatsur, Al-Qori'ah), hadits sederhana, dan doa harian. Di semester selanjutnya dapat ditingkatkan hafalan QS Al-Adiyat...">{{ old('narasi_agama', $erapor->narasi_agama) }}</textarea>
+                                        <textarea name="narasi_agama" class="form-control mb-3" rows="7" placeholder="Contoh: Pada semester ini, Ananda menunjukkan perkembangan yang baik pada nilai karakter Cinta Allah dan Rasul-Nya... Ananda hafal surat pendek (At-Takatsur, Al-Qori'ah), hadits sederhana, dan doa harian. Di semester selanjutnya dapat ditingkatkan hafalan QS Al-Adiyat...">{{ old('narasi_agama', $erapor->narasi_agama) }}</textarea>
                                     </div>
                                     <div class="col-lg-4">
                                         <label class="font-weight-bold small">Foto Bukti Kegiatan 1</label>
@@ -1001,8 +1002,34 @@
             $('#formErapor').submit();
         });
 
-        // Feedback loading saat form e-Rapor disubmit
+        // Feedback loading & serialisasi indikator saat form e-Rapor disubmit (mencegah batas max_input_vars)
         $('#formErapor').on('submit', function () {
+            var nilaiMap = {};
+            document.querySelectorAll('input[type="radio"][name^="nilai["]:checked').forEach(function (radio) {
+                var match = radio.name.match(/^nilai\[(\d+)\]$/);
+                if (match) {
+                    nilaiMap[match[1]] = radio.value;
+                }
+            });
+
+            var selectedIds = [];
+            document.querySelectorAll('input[type="checkbox"][name="selected_indikator[]"]:checked').forEach(function (cb) {
+                selectedIds.push(parseInt(cb.value, 10));
+            });
+
+            var payloadInput = document.getElementById('indikatorPayloadInput');
+            if (payloadInput) {
+                payloadInput.value = JSON.stringify({
+                    nilai: nilaiMap,
+                    selected_indikator: selectedIds
+                });
+
+                // Nonaktifkan input satuan setelah diserialisasi agar total input POST jauh di bawah batas max_input_vars
+                document.querySelectorAll('input[type="radio"][name^="nilai["], input[type="checkbox"][name="selected_indikator[]"]').forEach(function (el) {
+                    el.disabled = true;
+                });
+            }
+
             var btnSubmit = $('#btnSubmitErapor');
             var btnQuick = $('.btn-trigger-save');
 
