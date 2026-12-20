@@ -6,7 +6,7 @@
 
 @section('content')
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-        <a href="{{ route('academy.admin.dashboard') }}" class="btn btn-academy-outline btn-sm">
+        <a href="{{ route('academy.admin.materi.index') }}" class="btn btn-academy-outline btn-sm">
             <i class="bi-arrow-left" aria-hidden="true"></i>
             <span>Kembali ke Daftar Materi</span>
         </a>
@@ -171,6 +171,12 @@
                                         <div class="col-md-6">
                                             <label class="form-label small fw-semibold">Ganti File PDF Materi (Opsional, Maks 10MB)</label>
                                             <input type="file" name="file_pdf" class="form-control" accept=".pdf">
+                                            @if($bab->file_pdf)
+                                                <div class="form-check mt-1">
+                                                    <input class="form-check-input" type="checkbox" name="hapus_pdf" value="1" id="hapusPdf{{ $bab->id }}">
+                                                    <label class="form-check-label small text-danger" for="hapusPdf{{ $bab->id }}">Hapus file PDF saat ini</label>
+                                                </div>
+                                            @endif
                                         </div>
                                         <div class="col-md-6">
                                             <label class="form-label small fw-semibold">Jadwal Buka Bab (Opsional)</label>
@@ -253,7 +259,7 @@
                                             <th width="45">No</th>
                                             <th>Pertanyaan &amp; Pilihan</th>
                                             <th width="80" class="text-center">Kunci</th>
-                                            <th width="65" class="text-center">Hapus</th>
+                                            <th width="105" class="text-center">Aksi</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -269,10 +275,11 @@
                                                 </td>
                                                 <td class="text-center"><span class="badge bg-success">{{ $s->jawaban_benar }}</span></td>
                                                 <td class="text-center">
-                                                    <form action="{{ route('academy.admin.soal.destroy', $s->id) }}" method="POST" onsubmit="return confirm('Hapus soal ini?')">
+                                                    <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" onclick='openEditSoal({{ json_encode($s) }})' aria-label="Edit soal"><i class="bi-pencil" aria-hidden="true"></i></button>
+                                                    <form action="{{ route('academy.admin.soal.destroy', $s->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus soal ini?')">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Hapus soal"><i class="bi-trash" aria-hidden="true"></i></button>
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" aria-label="Hapus soal"><i class="bi-trash" aria-hidden="true"></i></button>
                                                     </form>
                                                 </td>
                                             </tr>
@@ -300,7 +307,7 @@
                                     <th width="45">No</th>
                                     <th>Pertanyaan &amp; Pilihan</th>
                                     <th width="80" class="text-center">Kunci</th>
-                                    <th width="65" class="text-center">Hapus</th>
+                                    <th width="105" class="text-center">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -316,10 +323,11 @@
                                         </td>
                                         <td class="text-center"><span class="badge bg-success">{{ $s->jawaban_benar }}</span></td>
                                         <td class="text-center">
-                                            <form action="{{ route('academy.admin.soal.destroy', $s->id) }}" method="POST" onsubmit="return confirm('Hapus soal ini?')">
+                                            <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" onclick='openEditSoal({{ json_encode($s) }})' aria-label="Edit soal"><i class="bi-pencil" aria-hidden="true"></i></button>
+                                            <form action="{{ route('academy.admin.soal.destroy', $s->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus soal ini?')">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Hapus soal"><i class="bi-trash" aria-hidden="true"></i></button>
+                                                <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" aria-label="Hapus soal"><i class="bi-trash" aria-hidden="true"></i></button>
                                             </form>
                                         </td>
                                     </tr>
@@ -497,10 +505,77 @@
             </form>
         </div>
     </div>
+    <!-- Modal Edit Soal -->
+    <div class="modal fade" id="modalEditSoal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <form id="formEditSoal" method="POST" class="modal-content border-0 rounded-4 shadow">
+                @csrf
+                @method('PUT')
+                <div class="modal-header border-bottom">
+                    <h3 class="h6 modal-title fw-bold">Edit Soal Pilihan Ganda</h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Pertanyaan <span class="text-danger">*</span></label>
+                            <textarea name="pertanyaan" id="editSoalPertanyaan" class="form-control" rows="2" required></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Pilihan A <span class="text-danger">*</span></label>
+                            <input type="text" name="opsi_a" id="editSoalA" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Pilihan B <span class="text-danger">*</span></label>
+                            <input type="text" name="opsi_b" id="editSoalB" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Pilihan C <span class="text-danger">*</span></label>
+                            <input type="text" name="opsi_c" id="editSoalC" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Pilihan D <span class="text-danger">*</span></label>
+                            <input type="text" name="opsi_d" id="editSoalD" class="form-control" required>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label small fw-semibold">Pilihan E (Opsional)</label>
+                            <input type="text" name="opsi_e" id="editSoalE" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Jawaban Benar <span class="text-danger">*</span></label>
+                            <select name="jawaban_benar" id="editSoalJawaban" class="form-select" required>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="C">C</option>
+                                <option value="D">D</option>
+                                <option value="E">E</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-academy btn-sm">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
 @endsection
 
 @push('scripts')
 <script>
+    function openEditSoal(s) {
+        document.getElementById('formEditSoal').action = "{{ url('academy-admin/soal') }}/" + s.id;
+        document.getElementById('editSoalPertanyaan').value = s.pertanyaan || '';
+        document.getElementById('editSoalA').value = s.opsi_a || '';
+        document.getElementById('editSoalB').value = s.opsi_b || '';
+        document.getElementById('editSoalC').value = s.opsi_c || '';
+        document.getElementById('editSoalD').value = s.opsi_d || '';
+        document.getElementById('editSoalE').value = s.opsi_e || '';
+        document.getElementById('editSoalJawaban').value = s.jawaban_benar || 'A';
+        new bootstrap.Modal(document.getElementById('modalEditSoal')).show();
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         var editTipe = document.getElementById('editMateriTipe');
         var editTeleFields = document.querySelectorAll('.edit-tele-field');

@@ -372,11 +372,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [AcademyAdminController::class, 'dashboard'])->name('dashboard');
 
         // 1. Jenjang Kelas
+        Route::get('/jenjang', [AcademyAdminController::class, 'jenjangIndex'])->name('jenjang.index');
         Route::post('/jenjang', [AcademyAdminController::class, 'storeJenjang'])->name('jenjang.store');
         Route::put('/jenjang/{jenjang}', [AcademyAdminController::class, 'updateJenjang'])->name('jenjang.update');
         Route::delete('/jenjang/{jenjang}', [AcademyAdminController::class, 'destroyJenjang'])->name('jenjang.destroy');
 
-        // 2. Materi Utama
+        // 2. Materi Utama & Teleconference
+        Route::get('/materi', [AcademyAdminController::class, 'materiIndex'])->name('materi.index');
+        Route::get('/teleconference', [AcademyAdminController::class, 'teleconferenceIndex'])->name('teleconference.index');
         Route::post('/materi', [AcademyAdminController::class, 'storeMateri'])->name('materi.store');
         Route::get('/materi/{materi}', [AcademyAdminController::class, 'showMateri'])->name('materi.show');
         Route::put('/materi/{materi}', [AcademyAdminController::class, 'updateMateri'])->name('materi.update');
@@ -387,11 +390,22 @@ Route::middleware('auth')->group(function () {
         Route::put('/bab/{bab}', [AcademyAdminController::class, 'updateBab'])->name('bab.update');
         Route::delete('/bab/{bab}', [AcademyAdminController::class, 'destroyBab'])->name('bab.destroy');
 
-        // 4. Soal Quiz & Ujian Akhir + Import Excel
+        // 4. Bank Soal Quiz & Ujian Akhir + Import Excel
+        Route::get('/soal', [AcademyAdminController::class, 'soalIndex'])->name('soal.index');
         Route::get('/soal/template-excel', [AcademyAdminController::class, 'downloadTemplateSoal'])->name('soal.template');
         Route::post('/materi/{materi}/soal', [AcademyAdminController::class, 'storeSoal'])->name('soal.store');
         Route::post('/materi/{materi}/soal/import', [AcademyAdminController::class, 'importSoal'])->name('soal.import');
+        Route::put('/soal/{soal}', [AcademyAdminController::class, 'updateSoal'])->name('soal.update');
         Route::delete('/soal/{soal}', [AcademyAdminController::class, 'destroySoal'])->name('soal.destroy');
+
+        // 5. Progres Peserta & Sertifikat Kelulusan
+        Route::get('/peserta', [AcademyAdminController::class, 'pesertaIndex'])->name('peserta.index');
+        Route::get('/peserta/export', [AcademyAdminController::class, 'exportPeserta'])->name('peserta.export');
+        Route::delete('/peserta/{progress}', [AcademyAdminController::class, 'destroyPeserta'])->name('peserta.destroy');
+
+        Route::get('/sertifikat', [AcademyAdminController::class, 'sertifikatIndex'])->name('sertifikat.index');
+        Route::get('/sertifikat/export', [AcademyAdminController::class, 'exportSertifikat'])->name('sertifikat.export');
+        Route::get('/sertifikat/{progress}/cetak', [AcademyAdminController::class, 'cetakSertifikatAdmin'])->name('sertifikat.cetak');
     });
 });
 

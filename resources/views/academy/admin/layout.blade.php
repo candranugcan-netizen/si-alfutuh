@@ -21,13 +21,14 @@
             --academy-gold: #c98a1c;
             --academy-gold-text: #8a5a08;
             --academy-gold-soft: #fef8eb;
+            --academy-gold-border: #f3dfb3;
 
             --bg-canvas: #f8fafc;
             --text-dark: #0f172a;
             --text-body: #334155;
-            --text-muted: #475569;
+            --text-muted: #64748b;
             --border-subtle: #e2e8f0;
-            --sidebar-width: 268px;
+            --sidebar-width: 272px;
         }
 
         body {
@@ -38,20 +39,14 @@
             overflow-x: hidden;
         }
 
-        h1, h2, h3, h4, h5, .font-heading {
+        h1, h2, h3, h4, h5, h6, .font-heading {
             font-family: 'Outfit', sans-serif;
             color: var(--text-dark);
             letter-spacing: -0.02em;
         }
 
-        a[href], button, select, input, textarea, label[for] {
-            cursor: pointer;
-        }
-        input[type="search"], input[type="text"], input[type="url"], input[type="number"], input[type="datetime-local"], textarea {
-            cursor: text;
-        }
         a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-            outline: 3px solid var(--academy-gold);
+            outline: 2px solid var(--academy-gold);
             outline-offset: 2px;
         }
 
@@ -60,6 +55,7 @@
             min-height: 100vh;
         }
 
+        /* Sidebar */
         .academy-sidebar {
             width: var(--sidebar-width);
             background: #ffffff;
@@ -73,54 +69,128 @@
             z-index: 1040;
             transition: transform 0.25s ease;
         }
+
         .academy-sidebar-header {
-            padding: 1.1rem 1.25rem;
+            padding: 1.15rem 1.25rem;
             border-bottom: 1px solid var(--border-subtle);
             display: flex;
             align-items: center;
             gap: 0.75rem;
+            background-color: #ffffff;
         }
+
         .academy-sidebar-scroll {
             flex: 1;
             overflow-y: auto;
             padding: 1rem 0.85rem;
         }
-        .sidebar-label {
-            font-size: 0.72rem;
-            font-weight: 700;
+
+        .sidebar-section-label {
+            font-size: 0.7rem;
+            font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: var(--text-muted);
+            letter-spacing: 0.08em;
+            color: #94a3b8;
             padding: 0.75rem 0.75rem 0.35rem;
         }
+
         .academy-nav-link {
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 0.65rem;
-            padding: 0.65rem 0.85rem;
-            min-height: 44px;
-            border-radius: 0.65rem;
-            color: var(--text-body);
+            padding: 0.62rem 0.85rem;
+            border-radius: 0.7rem;
+            color: #475569;
             font-weight: 600;
-            font-size: 0.9rem;
+            font-size: 0.89rem;
             text-decoration: none;
-            margin-bottom: 0.25rem;
             transition: background-color 0.15s ease, color 0.15s ease;
+            margin-bottom: 0.2rem;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
         }
+
         .academy-nav-link:hover {
             background-color: var(--academy-navy-soft);
             color: var(--academy-navy);
         }
+
         .academy-nav-link.active {
             background-color: var(--academy-navy);
-            color: #ffffff;
+            color: #ffffff !important;
         }
+
+        .academy-nav-link.active i {
+            color: #ffffff !important;
+        }
+
+        .academy-nav-left {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .academy-nav-left i {
+            font-size: 1.05rem;
+            color: var(--academy-navy);
+            width: 20px;
+            text-align: center;
+        }
+
+        .academy-submenu {
+            padding-left: 1.5rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .academy-submenu-link {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.45rem 0.75rem;
+            border-radius: 0.55rem;
+            font-size: 0.84rem;
+            font-weight: 500;
+            color: #64748b;
+            text-decoration: none;
+            transition: all 0.15s ease;
+            margin-bottom: 0.12rem;
+        }
+
+        .academy-submenu-link::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: #cbd5e1;
+            flex-shrink: 0;
+        }
+
+        .academy-submenu-link:hover {
+            color: var(--academy-navy);
+            background-color: #f8fafc;
+        }
+
+        .academy-submenu-link.active {
+            color: var(--academy-gold-text);
+            background-color: var(--academy-gold-soft);
+            font-weight: 700;
+        }
+
+        .academy-submenu-link.active::before {
+            background-color: var(--academy-gold);
+        }
+
         .academy-sidebar-footer {
-            padding: 0.9rem;
+            padding: 0.85rem;
             border-top: 1px solid var(--border-subtle);
             background-color: #f8fafc;
         }
 
+        /* Main Area */
         .admin-main {
             flex: 1;
             margin-left: var(--sidebar-width);
@@ -128,10 +198,11 @@
             flex-direction: column;
             min-width: 0;
         }
+
         .academy-topbar {
             background-color: #ffffff;
             border-bottom: 1px solid var(--border-subtle);
-            padding: 0.85rem 1.5rem;
+            padding: 0.85rem 1.75rem;
             position: sticky;
             top: 0;
             z-index: 1020;
@@ -140,50 +211,109 @@
             justify-content: space-between;
             gap: 1rem;
         }
+
         .admin-content {
             flex: 1;
-            padding: 1.5rem;
+            padding: 1.75rem;
         }
+
         .admin-footer {
-            padding: 1rem 1.5rem;
+            padding: 1rem 1.75rem;
             background-color: #ffffff;
             border-top: 1px solid var(--border-subtle);
-            font-size: 0.84rem;
+            font-size: 0.82rem;
             color: var(--text-muted);
         }
 
+        /* Flat Cards & Badges */
         .academy-card {
             background-color: #ffffff;
             border: 1px solid var(--border-subtle);
             border-radius: 1rem;
+            box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.04);
         }
+
+        .badge-academy-navy {
+            background-color: var(--academy-navy-soft);
+            color: var(--academy-navy);
+            border: 1px solid var(--academy-navy-border);
+            font-weight: 600;
+            padding: 0.35em 0.7em;
+            border-radius: 9999px;
+        }
+
+        .badge-academy-gold {
+            background-color: var(--academy-gold-soft);
+            color: var(--academy-gold-text);
+            border: 1px solid var(--academy-gold-border);
+            font-weight: 600;
+            padding: 0.35em 0.7em;
+            border-radius: 9999px;
+        }
+
+        .badge-academy-green {
+            background-color: #f2f8f4;
+            color: #14532d;
+            border: 1px solid #cce3d4;
+            font-weight: 600;
+            padding: 0.35em 0.7em;
+            border-radius: 9999px;
+        }
+
+        .badge-academy-muted {
+            background-color: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            font-weight: 600;
+            padding: 0.35em 0.7em;
+            border-radius: 9999px;
+        }
+
         .btn-academy {
             background-color: var(--academy-navy);
             color: #ffffff;
-            border: 1px solid var(--academy-navy);
+            border: none;
             border-radius: 0.65rem;
             font-weight: 600;
-            min-height: 44px;
-            padding: 0.55rem 1rem;
+            padding: 0.5rem 1rem;
             display: inline-flex;
             align-items: center;
-            gap: 0.45rem;
+            gap: 0.4rem;
+            transition: background-color 0.15s ease;
         }
         .btn-academy:hover {
             background-color: var(--academy-navy-deep);
             color: #ffffff;
         }
+
+        .btn-academy-gold {
+            background-color: var(--academy-gold);
+            color: #ffffff;
+            border: none;
+            border-radius: 0.65rem;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: background-color 0.15s ease;
+        }
+        .btn-academy-gold:hover {
+            background-color: var(--academy-gold-text);
+            color: #ffffff;
+        }
+
         .btn-academy-outline {
             background-color: #ffffff;
             color: var(--academy-navy);
             border: 1px solid var(--academy-navy-border);
             border-radius: 0.65rem;
             font-weight: 600;
-            min-height: 44px;
-            padding: 0.55rem 1rem;
+            padding: 0.5rem 1rem;
             display: inline-flex;
             align-items: center;
-            gap: 0.45rem;
+            gap: 0.4rem;
+            transition: background-color 0.15s ease;
         }
         .btn-academy-outline:hover {
             background-color: var(--academy-navy-soft);
@@ -215,11 +345,9 @@
                 padding-left: 1rem;
                 padding-right: 1rem;
             }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                transition: none !important;
+            .admin-content {
+                padding-top: 1.25rem;
+                padding-bottom: 1.25rem;
             }
         }
     </style>
@@ -229,99 +357,168 @@
     <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
     <div class="admin-shell">
+        <!-- Sidebar -->
         <aside class="academy-sidebar" id="academySidebar" aria-label="Menu Admin Academy">
-            <div class="academy-sidebar-header">
+            <a href="{{ route('academy.admin.dashboard') }}" class="academy-sidebar-header text-decoration-none">
                 <img src="{{ asset('img/logo_academy.jpeg') }}" alt="Logo Al Futuh Online Academy" width="42" height="42" class="rounded-circle border" style="object-fit: cover;">
                 <div>
                     <div class="font-heading fw-bold lh-1" style="color: var(--academy-navy-deep); font-size: 0.98rem;">AL FUTUH ACADEMY</div>
-                    <small class="text-muted fw-semibold" style="font-size: 0.74rem;">Admin Panel</small>
+                    <span class="badge mt-1" style="background-color: var(--academy-gold-soft); color: var(--academy-gold-text); border: 1px solid var(--academy-gold-border); font-size: 0.65rem;">
+                        Admin Panel
+                    </span>
                 </div>
-            </div>
+            </a>
 
             <nav class="academy-sidebar-scroll" aria-label="Navigasi Dashboard Academy">
-                <div class="sidebar-label">Menu Utama</div>
                 <a href="{{ route('academy.admin.dashboard') }}" class="academy-nav-link {{ request()->routeIs('academy.admin.dashboard') ? 'active' : '' }}">
-                    <i class="bi-speedometer2" aria-hidden="true"></i>
-                    <span>Dashboard &amp; Kelas</span>
+                    <span class="academy-nav-left">
+                        <i class="bi-speedometer2" aria-hidden="true"></i>
+                        <span>Dashboard</span>
+                    </span>
                 </a>
-                @if(request()->routeIs('academy.admin.materi.show'))
-                    <a href="#section-bab" class="academy-nav-link">
-                        <i class="bi-book" aria-hidden="true"></i>
-                        <span>Bab Pelajaran</span>
-                    </a>
-                    <a href="#section-soal" class="academy-nav-link">
-                        <i class="bi-patch-question" aria-hidden="true"></i>
-                        <span>Quiz &amp; Ujian Akhir</span>
-                    </a>
-                @endif
 
-                <div class="sidebar-label mt-3">Tautan Cepat</div>
-                <a href="{{ route('academy.home') }}" target="_blank" rel="noopener noreferrer" class="academy-nav-link">
-                    <i class="bi-box-arrow-up-right" aria-hidden="true"></i>
-                    <span>Halaman Publik Academy</span>
-                </a>
-                <a href="{{ route('admin.portal') }}" class="academy-nav-link">
-                    <i class="bi-arrow-left-right" aria-hidden="true"></i>
-                    <span>Pilih Jenjang Dashboard</span>
-                </a>
-            </nav>
+                <div class="sidebar-section-label">Navigasi Menu</div>
 
-            <div class="academy-sidebar-footer">
-                <div class="small fw-semibold text-dark mb-2">{{ Auth::user()->name ?? 'Admin' }}</div>
-                <form action="{{ route('logout') }}" method="POST" class="m-0">
-                    @csrf
-                    <button type="submit" class="btn btn-outline-danger btn-sm w-100 d-inline-flex align-items-center justify-content-center gap-2" style="min-height: 40px;">
-                        <i class="bi-box-arrow-right" aria-hidden="true"></i>
-                        <span>Keluar Akun</span>
-                    </button>
-                </form>
-            </div>
-        </aside>
+                @php
+                    $isKurikulumActive = request()->routeIs('academy.admin.jenjang.*', 'academy.admin.materi.*', 'academy.admin.teleconference.*');
+                    $isEvaluasiActive = request()->routeIs('academy.admin.soal.*', 'academy.admin.peserta.*', 'academy.admin.sertifikat.*');
+                @endphp
 
-        <div class="admin-main">
-            <header class="academy-topbar">
-                <div class="d-flex align-items-center gap-2">
-                    <button type="button" class="btn btn-academy-outline d-lg-none" id="btnToggleSidebar" aria-controls="academySidebar" aria-expanded="false" aria-label="Buka menu navigasi">
-                        <i class="bi-list fs-5" aria-hidden="true"></i>
-                        <span>Menu</span>
-                    </button>
-                    <div>
-                        <h1 class="h5 fw-bold mb-0">@yield('page_title', 'Dashboard Al Futuh Online Academy')</h1>
-                        <small class="text-muted d-none d-sm-block">@yield('page_subtitle', 'Pengelolaan Jenjang Kelas, Materi, Quiz, Ujian Akhir, dan Sertifikat')</small>
+                <!-- Kurikulum & Kelas -->
+                <button class="academy-nav-link {{ $isKurikulumActive ? 'text-dark fw-bold' : '' }}" type="button" data-bs-toggle="collapse" data-bs-target="#menuKurikulum" aria-expanded="{{ $isKurikulumActive ? 'true' : 'false' }}">
+                    <span class="academy-nav-left">
+                        <i class="bi-layers" aria-hidden="true"></i>
+                        <span>Kurikulum &amp; Kelas</span>
+                    </span>
+                    <i class="bi-chevron-down small text-muted" aria-hidden="true"></i>
+                </button>
+                <div class="collapse {{ $isKurikulumActive ? 'show' : '' }}" id="menuKurikulum">
+                    <div class="academy-submenu">
+                        <a href="{{ route('academy.admin.jenjang.index') }}" class="academy-submenu-link {{ request()->routeIs('academy.admin.jenjang.*') ? 'active' : '' }}">Jenjang Kelas</a>
+                        <a href="{{ route('academy.admin.materi.index') }}" class="academy-submenu-link {{ request()->routeIs('academy.admin.materi.*') ? 'active' : '' }}">Materi Utama</a>
+                        <a href="{{ route('academy.admin.teleconference.index') }}" class="academy-submenu-link {{ request()->routeIs('academy.admin.teleconference.*') ? 'active' : '' }}">Kelas Teleconference</a>
                     </div>
                 </div>
 
-                <div class="d-flex align-items-center gap-2">
-                    <a href="{{ route('academy.home') }}" target="_blank" rel="noopener noreferrer" class="btn btn-academy-outline btn-sm">
-                        <i class="bi-globe" aria-hidden="true"></i>
-                        <span class="d-none d-md-inline">Lihat Publik</span>
+                @if(request()->routeIs('academy.admin.materi.show'))
+                    <a href="#section-bab" class="academy-nav-link">
+                        <span class="academy-nav-left">
+                            <i class="bi-book" aria-hidden="true"></i>
+                            <span>Bab Pelajaran</span>
+                        </span>
                     </a>
-                    <a href="{{ route('admin.portal') }}" class="btn btn-academy-outline btn-sm">
-                        <i class="bi-grid" aria-hidden="true"></i>
-                        <span class="d-none d-md-inline">Ganti Jenjang</span>
+                    <a href="#section-soal" class="academy-nav-link">
+                        <span class="academy-nav-left">
+                            <i class="bi-patch-question" aria-hidden="true"></i>
+                            <span>Quiz &amp; Ujian Akhir</span>
+                        </span>
                     </a>
+                @endif
+
+                <!-- Bank Soal & Evaluasi -->
+                <button class="academy-nav-link {{ $isEvaluasiActive ? 'text-dark fw-bold' : '' }}" type="button" data-bs-toggle="collapse" data-bs-target="#menuEvaluasi" aria-expanded="{{ $isEvaluasiActive ? 'true' : 'false' }}">
+                    <span class="academy-nav-left">
+                        <i class="bi-clipboard-check" aria-hidden="true"></i>
+                        <span>Soal &amp; Evaluasi</span>
+                    </span>
+                    <i class="bi-chevron-down small text-muted" aria-hidden="true"></i>
+                </button>
+                <div class="collapse {{ $isEvaluasiActive ? 'show' : '' }}" id="menuEvaluasi">
+                    <div class="academy-submenu">
+                        <a href="{{ route('academy.admin.soal.index') }}" class="academy-submenu-link {{ request()->routeIs('academy.admin.soal.*') ? 'active' : '' }}">Bank Soal (Quiz/Ujian)</a>
+                        <a href="{{ route('academy.admin.peserta.index') }}" class="academy-submenu-link {{ request()->routeIs('academy.admin.peserta.*') ? 'active' : '' }}">Progres Peserta</a>
+                        <a href="{{ route('academy.admin.sertifikat.index') }}" class="academy-submenu-link {{ request()->routeIs('academy.admin.sertifikat.*') ? 'active' : '' }}">Sertifikat Kelulusan</a>
+                    </div>
+                </div>
+
+                <div class="sidebar-section-label mt-2">Utilitas</div>
+                <a href="{{ route('academy.admin.soal.template') }}" class="academy-nav-link">
+                    <span class="academy-nav-left">
+                        <i class="bi-file-earmark-excel" aria-hidden="true"></i>
+                        <span>Template Soal Excel</span>
+                    </span>
+                </a>
+            </nav>
+
+            <div class="academy-sidebar-footer d-flex flex-column gap-2">
+                <a href="{{ route('academy.home') }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-academy-outline justify-content-center w-100">
+                    <i class="bi-globe" aria-hidden="true"></i>
+                    <span>Lihat Landing Academy</span>
+                </a>
+                <a href="{{ route('admin.portal') }}" class="btn btn-sm btn-light border rounded-3 fw-semibold text-muted d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi-arrow-left-right" aria-hidden="true"></i>
+                    <span>Pilih Jenjang (RA/TAUD)</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="admin-main">
+            <header class="academy-topbar">
+                <div class="d-flex align-items-center gap-3">
+                    <button type="button" class="btn btn-light border d-lg-none" id="btnToggleSidebar" aria-controls="academySidebar" aria-expanded="false" aria-label="Buka menu navigasi">
+                        <i class="bi-list fs-5" aria-hidden="true"></i>
+                    </button>
+                    <div>
+                        <div class="fw-bold font-heading text-dark lh-1">@yield('page_title', 'Dashboard Al Futuh Academy')</div>
+                        <small class="text-muted d-none d-sm-block">@yield('page_subtitle', 'Sistem Informasi Pembelajaran Online &amp; Sertifikasi')</small>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+                    <span class="badge-academy-navy d-none d-md-inline-flex align-items-center gap-1 small">
+                        <i class="bi-mortarboard-fill" aria-hidden="true"></i> Academy LMS
+                    </span>
+
+                    <div class="dropdown">
+                        <button class="btn btn-light border rounded-pill px-3 py-1 d-flex align-items-center gap-2 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="rounded-circle d-inline-flex align-items-center justify-content-center text-white fw-bold" style="width: 28px; height: 28px; background-color: var(--academy-navy); font-size: 0.8rem;">
+                                {{ strtoupper(substr(Auth::user()->name ?? 'A', 0, 1)) }}
+                            </span>
+                            <span class="small fw-semibold d-none d-sm-inline">{{ Auth::user()->name ?? 'Administrator' }}</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-4 p-2">
+                            <li><a class="dropdown-item rounded-3 small" href="{{ route('admin.portal') }}"><i class="bi-arrow-left-right me-2 text-primary"></i>Pilih Jenjang (RA/TAUD/Academy)</a></li>
+                            <li><a class="dropdown-item rounded-3 small" href="{{ route('home') }}"><i class="bi-grid me-2 text-success"></i>Portal Publik</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form action="{{ route('logout') }}" method="POST" class="m-0">
+                                    @csrf
+                                    <button type="submit" class="dropdown-item rounded-3 small text-danger">
+                                        <i class="bi-box-arrow-right me-2"></i>Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
             </header>
 
             <main class="admin-content">
                 @if(session('success'))
-                    <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
-                        <i class="bi-check-circle-fill me-2" aria-hidden="true"></i>{{ session('success') }}
+                    <div class="alert border-0 rounded-4 d-flex align-items-center justify-content-between gap-3 mb-4 shadow-sm" role="alert" style="background-color: #f2f8f4; border-left: 4px solid #1b6e42 !important;">
+                        <div class="d-flex align-items-center gap-2 small text-dark fw-semibold">
+                            <i class="bi-check-circle-fill fs-5" style="color: #1b6e42;" aria-hidden="true"></i>
+                            <span>{{ session('success') }}</span>
+                        </div>
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
                     </div>
                 @endif
 
                 @if(session('error'))
-                    <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
-                        <i class="bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>{{ session('error') }}
+                    <div class="alert border-0 rounded-4 d-flex align-items-center justify-content-between gap-3 mb-4 shadow-sm" role="alert" style="background-color: #fef2f2; border-left: 4px solid #dc2626 !important;">
+                        <div class="d-flex align-items-center gap-2 small text-dark fw-semibold">
+                            <i class="bi-exclamation-triangle-fill fs-5 text-danger" aria-hidden="true"></i>
+                            <span>{{ session('error') }}</span>
+                        </div>
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
                     </div>
                 @endif
 
                 @if(isset($errors) && $errors->any())
-                    <div class="alert alert-danger border-0 shadow-sm mb-4" role="alert">
-                        <div class="fw-bold mb-1">Periksa kembali input Anda:</div>
-                        <ul class="mb-0 small ps-3">
+                    <div class="alert border-0 rounded-4 mb-4 shadow-sm" role="alert" style="background-color: #fef2f2; border-left: 4px solid #dc2626 !important;">
+                        <div class="fw-bold small text-danger mb-1">Periksa kembali input Anda:</div>
+                        <ul class="mb-0 small text-dark ps-3">
                             @foreach($errors->all() as $err)
                                 <li>{{ $err }}</li>
                             @endforeach
@@ -333,8 +530,8 @@
             </main>
 
             <footer class="admin-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <div>&copy; {{ date('Y') }} <strong>Al Futuh Online Academy</strong> &bull; Sekolah Islam Al Futuh</div>
-                <div>Semin, Gunungkidul</div>
+                <div>&copy; {{ date('Y') }} <strong>Al Futuh Online Academy</strong> &bull; Sekolah Islam Al Futuh Semin</div>
+                <div class="text-muted">Semin, Gunungkidul</div>
             </footer>
         </div>
     </div>

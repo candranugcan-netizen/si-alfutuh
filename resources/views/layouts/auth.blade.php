@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>Masuk Sistem Informasi - Sekolah Islam Al Futuh</title>
+    <title>Masuk - Sekolah Islam Al Futuh</title>
     <link rel="icon" type="image/png" href="{{ asset('img/logo.png') }}">
 
     <!-- Google Fonts: Outfit & Plus Jakarta Sans -->
@@ -37,10 +37,11 @@
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             color: var(--text-body);
             background-color: #f8fafc;
-            min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             align-items: center;
             justify-content: center;
+            overflow-x: clip;
         }
 
         h1, h2, h3, h4, h5, h6, .font-heading {
