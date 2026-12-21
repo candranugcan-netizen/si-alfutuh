@@ -184,6 +184,39 @@
             background-color: var(--academy-gold);
         }
 
+        /* Consistent Action Buttons in Tables & Lists */
+        .action-group {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.4rem;
+            flex-wrap: nowrap;
+        }
+        .action-group form {
+            margin: 0;
+            display: inline-flex;
+        }
+        .btn-action {
+            height: 34px;
+            min-width: 34px;
+            padding: 0 0.65rem;
+            border-radius: 0.5rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            line-height: 1;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+        .btn-action-icon {
+            width: 34px;
+            height: 34px;
+            padding: 0;
+        }
+
         .academy-sidebar-footer {
             padding: 0.85rem;
             border-top: 1px solid var(--border-subtle);
@@ -380,8 +413,18 @@
                 <div class="sidebar-section-label">Navigasi Menu</div>
 
                 @php
-                    $isKurikulumActive = request()->routeIs('academy.admin.jenjang.*', 'academy.admin.materi.*', 'academy.admin.teleconference.*');
-                    $isEvaluasiActive = request()->routeIs('academy.admin.soal.*', 'academy.admin.peserta.*', 'academy.admin.sertifikat.*');
+                    $isKurikulumActive = request()->routeIs('academy.admin.jenjang.*', 'academy.admin.materi.*', 'academy.admin.bab.*', 'academy.admin.teleconference.*');
+                    $isEvaluasiActive = request()->routeIs('academy.admin.evaluasi.*', 'academy.admin.soal.*', 'academy.admin.peserta.*', 'academy.admin.sertifikat.*');
+                    $pendingPembayaranCount = 0;
+                    if (\Illuminate\Support\Facades\Schema::hasTable('academy_pendaftaran')) {
+                        $pendingPembayaranCount = \App\Models\AcademyPendaftaran::where('status', 'pending')->count();
+                    }
+                    $pendingSertifikatCount = 0;
+                    if (\Illuminate\Support\Facades\Schema::hasColumn('academy_progress', 'sertifikat_status')) {
+                        $pendingSertifikatCount = \App\Models\AcademyProgress::where('lulus_ujian', true)
+                            ->where('sertifikat_status', 'menunggu')
+                            ->count();
+                    }
                 @endphp
 
                 <!-- Kurikulum & Kelas -->
@@ -396,40 +439,42 @@
                     <div class="academy-submenu">
                         <a href="{{ route('academy.admin.jenjang.index') }}" class="academy-submenu-link {{ request()->routeIs('academy.admin.jenjang.*') ? 'active' : '' }}">Jenjang Kelas</a>
                         <a href="{{ route('academy.admin.materi.index') }}" class="academy-submenu-link {{ request()->routeIs('academy.admin.materi.*') ? 'active' : '' }}">Materi Utama</a>
+                        <a href="{{ route('academy.admin.bab.index') }}" class="academy-submenu-link {{ request()->routeIs('academy.admin.bab.*') ? 'active' : '' }}">Bab Pelajaran</a>
                         <a href="{{ route('academy.admin.teleconference.index') }}" class="academy-submenu-link {{ request()->routeIs('academy.admin.teleconference.*') ? 'active' : '' }}">Kelas Teleconference</a>
                     </div>
                 </div>
-
-                @if(request()->routeIs('academy.admin.materi.show'))
-                    <a href="#section-bab" class="academy-nav-link">
-                        <span class="academy-nav-left">
-                            <i class="bi-book" aria-hidden="true"></i>
-                            <span>Bab Pelajaran</span>
-                        </span>
-                    </a>
-                    <a href="#section-soal" class="academy-nav-link">
-                        <span class="academy-nav-left">
-                            <i class="bi-patch-question" aria-hidden="true"></i>
-                            <span>Quiz &amp; Ujian Akhir</span>
-                        </span>
-                    </a>
-                @endif
 
                 <!-- Bank Soal & Evaluasi -->
                 <button class="academy-nav-link {{ $isEvaluasiActive ? 'text-dark fw-bold' : '' }}" type="button" data-bs-toggle="collapse" data-bs-target="#menuEvaluasi" aria-expanded="{{ $isEvaluasiActive ? 'true' : 'false' }}">
                     <span class="academy-nav-left">
                         <i class="bi-clipboard-check" aria-hidden="true"></i>
-                        <span>Soal &amp; Evaluasi</span>
+                        <span>Quiz &amp; Evaluasi</span>
                     </span>
                     <i class="bi-chevron-down small text-muted" aria-hidden="true"></i>
                 </button>
                 <div class="collapse {{ $isEvaluasiActive ? 'show' : '' }}" id="menuEvaluasi">
                     <div class="academy-submenu">
-                        <a href="{{ route('academy.admin.soal.index') }}" class="academy-submenu-link {{ request()->routeIs('academy.admin.soal.*') ? 'active' : '' }}">Bank Soal (Quiz/Ujian)</a>
+                        <a href="{{ route('academy.admin.evaluasi.index') }}" class="academy-submenu-link {{ request()->routeIs('academy.admin.evaluasi.*') ? 'active' : '' }}">Quiz &amp; Evaluasi Akhir</a>
+                        <a href="{{ route('academy.admin.soal.index') }}" class="academy-submenu-link {{ request()->routeIs('academy.admin.soal.*') ? 'active' : '' }}">Semua Bank Soal</a>
                         <a href="{{ route('academy.admin.peserta.index') }}" class="academy-submenu-link {{ request()->routeIs('academy.admin.peserta.*') ? 'active' : '' }}">Progres Peserta</a>
-                        <a href="{{ route('academy.admin.sertifikat.index') }}" class="academy-submenu-link {{ request()->routeIs('academy.admin.sertifikat.*') ? 'active' : '' }}">Sertifikat Kelulusan</a>
+                        <a href="{{ route('academy.admin.sertifikat.index') }}" class="academy-submenu-link {{ request()->routeIs('academy.admin.sertifikat.*') ? 'active' : '' }}">
+                            <span class="flex-grow-1">Sertifikat Kelulusan</span>
+                            @if($pendingSertifikatCount > 0)
+                                <span class="badge rounded-pill bg-warning text-dark ms-auto" style="font-size: 0.65rem;">{{ $pendingSertifikatCount }}</span>
+                            @endif
+                        </a>
                     </div>
                 </div>
+
+                <a href="{{ route('academy.admin.pendaftaran.index') }}" class="academy-nav-link {{ request()->routeIs('academy.admin.pendaftaran.*') ? 'active' : '' }}">
+                    <span class="academy-nav-left">
+                        <i class="bi-credit-card" aria-hidden="true"></i>
+                        <span>Pendaftaran &amp; Bayar</span>
+                    </span>
+                    @if($pendingPembayaranCount > 0)
+                        <span class="badge rounded-pill bg-warning text-dark" style="font-size: 0.7rem;">{{ $pendingPembayaranCount }}</span>
+                    @endif
+                </a>
 
                 <div class="sidebar-section-label mt-2">Utilitas</div>
                 <a href="{{ route('academy.admin.soal.template') }}" class="academy-nav-link">

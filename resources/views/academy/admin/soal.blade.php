@@ -91,17 +91,19 @@
                                     <span class="badge badge-academy-green">{{ $s->jawaban_benar }}</span>
                                 </td>
                                 <td class="py-3 px-4 text-end">
-                                    <button type="button" class="btn btn-sm btn-light border py-1 px-2"
-                                            onclick='openEditSoal(@json($s))' title="Edit Soal">
-                                        <i class="bi-pencil-square text-dark" aria-hidden="true"></i>
-                                    </button>
-                                    <form action="{{ route('academy.admin.soal.destroy', $s->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus soal ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-light border py-1 px-2 text-danger" title="Hapus Soal">
-                                            <i class="bi-trash" aria-hidden="true"></i>
+                                    <div class="action-group">
+                                        <button type="button" class="btn btn-light border btn-action btn-action-icon"
+                                                onclick='openEditSoal(@json($s))' title="Edit Soal" aria-label="Edit soal">
+                                            <i class="bi-pencil-square text-dark" aria-hidden="true"></i>
                                         </button>
-                                    </form>
+                                        <form action="{{ route('academy.admin.soal.destroy', $s->id) }}" method="POST" onsubmit="return confirm('Hapus soal ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-light border btn-action btn-action-icon text-danger" title="Hapus Soal" aria-label="Hapus soal">
+                                                <i class="bi-trash" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

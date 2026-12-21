@@ -47,6 +47,7 @@
                     <option value="">Semua Tipe</option>
                     <option value="website" {{ request('tipe_kelas') === 'website' ? 'selected' : '' }}>Kelas Website</option>
                     <option value="teleconference" {{ request('tipe_kelas') === 'teleconference' ? 'selected' : '' }}>Teleconference</option>
+                    <option value="quiz" {{ request('tipe_kelas') === 'quiz' ? 'selected' : '' }}>Hanya Quiz</option>
                 </select>
                 <select name="status" class="form-select form-select-sm" style="max-width: 150px;" onchange="this.form.submit()">
                     <option value="">Semua Status</option>
@@ -98,9 +99,23 @@
                                                 Live: {{ $m->jadwal_teleconference->translatedFormat('d M Y, H:i') }}
                                             </div>
                                         @endif
+                                    @elseif($m->tipe_kelas === 'quiz')
+                                        <span class="badge badge-academy-gold"><i class="bi-key me-1"></i>Hanya Quiz</span>
+                                        @if($m->token_akses)
+                                            <div class="mt-1" style="font-size: 0.74rem;">
+                                                Token: <code class="fw-bold">{{ $m->token_akses }}</code>
+                                            </div>
+                                        @endif
                                     @else
                                         <span class="badge badge-academy-navy"><i class="bi-laptop me-1"></i>Kelas Website</span>
                                     @endif
+                                    <div class="mt-1">
+                                        @if($m->is_berbayar && (int) $m->harga > 0)
+                                            <span class="badge bg-warning-subtle text-warning-emphasis border">{{ $m->harga_formatted }}</span>
+                                        @else
+                                            <span class="badge bg-success-subtle text-success border">Gratis</span>
+                                        @endif
+                                    </div>
                                 </td>
                                 <td class="py-3 px-3">
                                     @if($m->status_publik === 'Terbuka')
@@ -123,17 +138,19 @@
                                     <div class="text-success" style="font-size: 0.74rem;">{{ $m->lulus_count }} lulus</div>
                                 </td>
                                 <td class="py-3 px-4 text-end">
-                                    <a href="{{ route('academy.admin.materi.show', $m->id) }}" class="btn btn-sm btn-academy py-1 px-2">
-                                        <i class="bi-layers" aria-hidden="true"></i>
-                                        <span>Kelola</span>
-                                    </a>
-                                    <form action="{{ route('academy.admin.materi.destroy', $m->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus materi utama ini beserta semua bab dan soal?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-light border py-1 px-2 text-danger" title="Hapus">
-                                            <i class="bi-trash" aria-hidden="true"></i>
-                                        </button>
-                                    </form>
+                                    <div class="action-group">
+                                        <a href="{{ route('academy.admin.materi.show', $m->id) }}" class="btn btn-academy btn-action">
+                                            <i class="bi-sliders" aria-hidden="true"></i>
+                                            <span>Kelola</span>
+                                        </a>
+                                        <form action="{{ route('academy.admin.materi.destroy', $m->id) }}" method="POST" onsubmit="return confirm('Hapus materi utama ini beserta semua bab dan soal?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-light border btn-action btn-action-icon text-danger" title="Hapus" aria-label="Hapus {{ $m->judul }}">
+                                                <i class="bi-trash" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach
@@ -167,6 +184,7 @@
                             <select name="tipe_kelas" id="materiTipe" class="form-select" required>
                                 <option value="website">Kelas Online via Website (Bab, Video, PDF, Quiz, Sertifikat)</option>
                                 <option value="teleconference">Kelas Online Teleconference (Live Zoom / Meet)</option>
+                                <option value="quiz">Hanya Quiz (Akses dengan Token Khusus)</option>
                             </select>
                         </div>
                         <div class="col-12">
@@ -185,6 +203,27 @@
                         <div class="col-md-5 tele-field d-none">
                             <label class="form-label small fw-bold">Jadwal Sesi Live</label>
                             <input type="datetime-local" name="jadwal_teleconference" class="form-control">
+                        </div>
+
+                        <div class="col-12 quiz-field d-none">
+                            <label class="form-label small fw-bold">Token Akses Quiz (Opsional)</label>
+                            <input type="text" name="token_akses" class="form-control text-uppercase" maxlength="32" placeholder="Kosongkan agar dibuat acak otomatis">
+                            <div class="form-text">Jika dikosongkan, sistem akan membuat token acak 8 karakter secara otomatis.</div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" name="is_berbayar" value="1" id="materiBerbayar">
+                                <label class="form-check-label small fw-bold" for="materiBerbayar">Materi Berbayar</label>
+                            </div>
+                        </div>
+                        <div class="col-md-8 price-field d-none">
+                            <label class="form-label small fw-bold">Harga / Infaq Kelas (Rp)</label>
+                            <input type="number" name="harga" class="form-control" min="0" value="0" placeholder="Contoh: 50000">
+                        </div>
+                        <div class="col-12 price-field d-none">
+                            <label class="form-label small fw-bold">Informasi Rekening Transfer Manual</label>
+                            <textarea name="info_rekening" class="form-control" rows="2" placeholder="Contoh: BSI 1234567890 a.n. Sekolah Islam Al Futuh"></textarea>
                         </div>
 
                         <div class="col-md-6">
@@ -218,17 +257,34 @@
     document.addEventListener('DOMContentLoaded', function () {
         var tipeSelect = document.getElementById('materiTipe');
         var teleFields = document.querySelectorAll('.tele-field');
+        var quizFields = document.querySelectorAll('.quiz-field');
+        var berbayarCheck = document.getElementById('materiBerbayar');
+        var priceFields = document.querySelectorAll('.price-field');
 
         function toggleTeleFields() {
             if (!tipeSelect) return;
             var isTele = tipeSelect.value === 'teleconference';
+            var isQuiz = tipeSelect.value === 'quiz';
             teleFields.forEach(function (el) {
                 el.classList.toggle('d-none', !isTele);
+            });
+            quizFields.forEach(function (el) {
+                el.classList.toggle('d-none', !isQuiz);
+            });
+        }
+        function togglePriceFields() {
+            if (!berbayarCheck) return;
+            priceFields.forEach(function (el) {
+                el.classList.toggle('d-none', !berbayarCheck.checked);
             });
         }
         if (tipeSelect) {
             tipeSelect.addEventListener('change', toggleTeleFields);
             toggleTeleFields();
+        }
+        if (berbayarCheck) {
+            berbayarCheck.addEventListener('change', togglePriceFields);
+            togglePriceFields();
         }
     });
 </script>

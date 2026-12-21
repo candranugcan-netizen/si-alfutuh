@@ -98,21 +98,23 @@
                                     @endif
                                 </td>
                                 <td class="py-3 px-4 text-end">
-                                    <button type="button" class="btn btn-sm btn-light border py-1 px-2" data-bs-toggle="modal" data-bs-target="#modalDetailPeserta{{ $p->id }}" title="Detail Nilai">
-                                        <i class="bi-eye text-dark" aria-hidden="true"></i>
-                                    </button>
-                                    @if($p->lulus_ujian)
-                                        <a href="{{ route('academy.admin.sertifikat.cetak', $p->id) }}" target="_blank" class="btn btn-sm btn-academy-gold py-1 px-2" title="Cetak Sertifikat">
-                                            <i class="bi-award" aria-hidden="true"></i>
-                                        </a>
-                                    @endif
-                                    <form action="{{ route('academy.admin.peserta.destroy', $p->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus data progres peserta ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-light border py-1 px-2 text-danger" title="Hapus">
-                                            <i class="bi-trash" aria-hidden="true"></i>
+                                    <div class="action-group">
+                                        <button type="button" class="btn btn-light border btn-action btn-action-icon" data-bs-toggle="modal" data-bs-target="#modalDetailPeserta{{ $p->id }}" title="Detail Nilai" aria-label="Detail nilai {{ $p->nama_peserta }}">
+                                            <i class="bi-eye text-dark" aria-hidden="true"></i>
                                         </button>
-                                    </form>
+                                        @if($p->lulus_ujian)
+                                            <a href="{{ route('academy.admin.sertifikat.cetak', $p->id) }}" target="_blank" class="btn btn-academy-gold btn-action btn-action-icon" title="Cetak Sertifikat" aria-label="Cetak sertifikat {{ $p->nama_peserta }}">
+                                                <i class="bi-award" aria-hidden="true"></i>
+                                            </a>
+                                        @endif
+                                        <form action="{{ route('academy.admin.peserta.destroy', $p->id) }}" method="POST" onsubmit="return confirm('Hapus data progres peserta ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-light border btn-action btn-action-icon text-danger" title="Hapus" aria-label="Hapus progres {{ $p->nama_peserta }}">
+                                                <i class="bi-trash" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
 

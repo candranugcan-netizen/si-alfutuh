@@ -7,10 +7,13 @@ use App\Imports\AcademySoalImport;
 use App\Models\AcademyBab;
 use App\Models\AcademyJenjang;
 use App\Models\AcademyMateri;
+use App\Models\AcademyPendaftaran;
 use App\Models\AcademyProgress;
 use App\Models\AcademySoal;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
@@ -203,13 +206,26 @@ class AcademyAdminController extends Controller
         return view('academy.admin.teleconference', compact('materiList', 'jenjangList'));
     }
 
+    protected function generateUniqueToken(): string
+    {
+        do {
+            $token = strtoupper(Str::random(8));
+        } while (AcademyMateri::where('token_akses', $token)->exists());
+
+        return $token;
+    }
+
     public function storeMateri(Request $request)
     {
         $data = $request->validate([
             'academy_jenjang_id' => 'required|exists:academy_jenjang,id',
             'judul' => 'required|string|max:200',
             'deskripsi' => 'nullable|string',
-            'tipe_kelas' => 'required|in:website,teleconference',
+            'tipe_kelas' => 'required|in:website,teleconference,quiz',
+            'is_berbayar' => 'nullable|boolean',
+            'harga' => 'nullable|integer|min:0',
+            'info_rekening' => 'nullable|string',
+            'token_akses' => 'nullable|string|max:32|unique:academy_materi,token_akses',
             'link_teleconference' => 'nullable|url|max:500',
             'jadwal_teleconference' => 'nullable|date',
             'jadwal_buka_at' => 'nullable|date',
@@ -217,14 +233,38 @@ class AcademyAdminController extends Controller
             'urutan' => 'nullable|integer|min:1',
         ]);
 
+        $data['is_berbayar'] = $request->boolean('is_berbayar');
+        $data['harga'] = $data['is_berbayar'] ? (int) ($data['harga'] ?? 0) : 0;
+        $data['info_rekening'] = $data['is_berbayar'] ? ($data['info_rekening'] ?? null) : null;
+
+        if ($data['tipe_kelas'] === 'quiz') {
+            $data['token_akses'] = !empty(trim((string) ($data['token_akses'] ?? '')))
+                ? strtoupper(trim($data['token_akses']))
+                : $this->generateUniqueToken();
+        } else {
+            $data['token_akses'] = !empty(trim((string) ($data['token_akses'] ?? '')))
+                ? strtoupper(trim($data['token_akses']))
+                : null;
+        }
+
         $data['passing_grade'] = $data['passing_grade'] ?? 70;
         $data['urutan'] = $data['urutan'] ?? ((int) AcademyMateri::where('academy_jenjang_id', $data['academy_jenjang_id'])->max('urutan') + 1);
         $data['is_published'] = $request->boolean('is_published', true);
 
         $materi = AcademyMateri::create($data);
 
-        return redirect()->route('academy.admin.materi.show', $materi->id)
-            ->with('success', 'Materi utama berhasil dibuat. Silakan tambahkan Bab, Quiz, dan Ujian Akhir.');
+        if ($materi->tipe_kelas === 'quiz') {
+            return redirect()->route('academy.admin.evaluasi.index', ['materi_id' => $materi->id])
+                ->with('success', 'Materi Hanya Quiz berhasil dibuat dengan token: ' . $materi->token_akses . '. Silakan tambahkan soal quiz di halaman ini.');
+        }
+
+        if ($materi->tipe_kelas === 'teleconference') {
+            return redirect()->route('academy.admin.materi.show', $materi->id)
+                ->with('success', 'Kelas Teleconference berhasil dibuat. Link rapat sudah tersimpan; quiz evaluasi bersifat opsional.');
+        }
+
+        return redirect()->route('academy.admin.bab.index', ['materi_id' => $materi->id])
+            ->with('success', 'Materi utama berhasil dibuat. Silakan tambahkan Bab Pelajaran di halaman ini.');
     }
 
     public function showMateri(AcademyMateri $materi)
@@ -248,13 +288,31 @@ class AcademyAdminController extends Controller
             'academy_jenjang_id' => 'required|exists:academy_jenjang,id',
             'judul' => 'required|string|max:200',
             'deskripsi' => 'nullable|string',
-            'tipe_kelas' => 'required|in:website,teleconference',
+            'tipe_kelas' => 'required|in:website,teleconference,quiz',
+            'is_berbayar' => 'nullable|boolean',
+            'harga' => 'nullable|integer|min:0',
+            'info_rekening' => 'nullable|string',
+            'token_akses' => 'nullable|string|max:32|unique:academy_materi,token_akses,' . $materi->id,
             'link_teleconference' => 'nullable|url|max:500',
             'jadwal_teleconference' => 'nullable|date',
             'jadwal_buka_at' => 'nullable|date',
             'passing_grade' => 'nullable|integer|min:1|max:100',
             'urutan' => 'nullable|integer|min:1',
         ]);
+
+        $data['is_berbayar'] = $request->boolean('is_berbayar');
+        $data['harga'] = $data['is_berbayar'] ? (int) ($data['harga'] ?? 0) : 0;
+        $data['info_rekening'] = $data['is_berbayar'] ? ($data['info_rekening'] ?? null) : null;
+
+        if ($data['tipe_kelas'] === 'quiz') {
+            $data['token_akses'] = !empty(trim((string) ($data['token_akses'] ?? '')))
+                ? strtoupper(trim($data['token_akses']))
+                : ($materi->token_akses ?: $this->generateUniqueToken());
+        } else {
+            $data['token_akses'] = !empty(trim((string) ($data['token_akses'] ?? '')))
+                ? strtoupper(trim($data['token_akses']))
+                : null;
+        }
 
         $data['passing_grade'] = $data['passing_grade'] ?? 70;
         $data['is_published'] = $request->boolean('is_published');
@@ -263,6 +321,93 @@ class AcademyAdminController extends Controller
 
         return redirect()->back()
             ->with('success', 'Pengaturan materi utama berhasil diperbarui.');
+    }
+
+    public function regenerateToken(AcademyMateri $materi)
+    {
+        $token = $this->generateUniqueToken();
+        $materi->update(['token_akses' => $token]);
+
+        return redirect()->back()->with('success', 'Token quiz baru berhasil dibuat: ' . $token);
+    }
+
+    // --- 2b. PENDAFTARAN & KONFIRMASI PEMBAYARAN MANUAL ---
+
+    public function pendaftaranIndex(Request $request)
+    {
+        $materiList = AcademyMateri::orderBy('judul')->get();
+
+        $query = AcademyPendaftaran::with(['peserta', 'materi.jenjang', 'konfirmator']);
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('academy_materi_id')) {
+            $query->where('academy_materi_id', $request->academy_materi_id);
+        }
+
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_pengirim', 'like', "%{$search}%")
+                  ->orWhere('bank_pengirim', 'like', "%{$search}%")
+                  ->orWhereHas('peserta', function ($p) use ($search) {
+                      $p->where('nama_lengkap', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhere('no_wa', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        $pendaftaranList = $query->latest('updated_at')->paginate(15)->withQueryString();
+
+        $stats = [
+            'pending' => AcademyPendaftaran::where('status', 'pending')->count(),
+            'aktif' => AcademyPendaftaran::where('status', 'aktif')->count(),
+            'ditolak' => AcademyPendaftaran::where('status', 'ditolak')->count(),
+            'total_nominal' => (int) AcademyPendaftaran::where('status', 'aktif')->sum('nominal'),
+        ];
+
+        return view('academy.admin.pendaftaran', compact('pendaftaranList', 'materiList', 'stats'));
+    }
+
+    public function setujuiPendaftaran(Request $request, AcademyPendaftaran $pendaftaran)
+    {
+        $pendaftaran->update([
+            'status' => 'aktif',
+            'catatan_admin' => $request->input('catatan_admin'),
+            'dikonfirmasi_at' => now(),
+            'dikonfirmasi_oleh' => Auth::id(),
+        ]);
+
+        return redirect()->back()->with('success', 'Pembayaran disetujui. Akses materi untuk peserta sudah aktif.');
+    }
+
+    public function tolakPendaftaran(Request $request, AcademyPendaftaran $pendaftaran)
+    {
+        $request->validate([
+            'catatan_admin' => 'nullable|string|max:500',
+        ]);
+
+        $pendaftaran->update([
+            'status' => 'ditolak',
+            'catatan_admin' => $request->input('catatan_admin'),
+            'dikonfirmasi_at' => now(),
+            'dikonfirmasi_oleh' => Auth::id(),
+        ]);
+
+        return redirect()->back()->with('success', 'Pendaftaran/pembayaran ditandai ditolak.');
+    }
+
+    public function destroyPendaftaran(AcademyPendaftaran $pendaftaran)
+    {
+        if ($pendaftaran->bukti_transfer && Storage::disk('public')->exists('academy_bukti/' . $pendaftaran->bukti_transfer)) {
+            Storage::disk('public')->delete('academy_bukti/' . $pendaftaran->bukti_transfer);
+        }
+        $pendaftaran->delete();
+
+        return redirect()->back()->with('success', 'Data pendaftaran berhasil dihapus.');
     }
 
     public function destroyMateri(AcademyMateri $materi)
@@ -277,10 +422,37 @@ class AcademyAdminController extends Controller
         return redirect()->route('academy.admin.materi.index')->with('success', 'Materi utama berhasil dihapus.');
     }
 
-    // --- 3. BAB MATERI (Video YouTube, Teks Deskripsi, PDF, Jadwal) ---
+    // --- 3. BAB MATERI (Halaman Terpisah Khusus Kelas Website) ---
+
+    public function babIndex(Request $request)
+    {
+        $materiList = AcademyMateri::with('jenjang')
+            ->where('tipe_kelas', 'website')
+            ->withCount('bab')
+            ->orderBy('academy_jenjang_id')
+            ->orderBy('urutan')
+            ->orderBy('id')
+            ->get();
+
+        $selectedMateri = null;
+        if ($request->filled('materi_id')) {
+            $selectedMateri = AcademyMateri::with(['jenjang', 'bab.soalQuiz'])
+                ->where('tipe_kelas', 'website')
+                ->find($request->materi_id);
+        } elseif ($materiList->isNotEmpty()) {
+            $selectedMateri = AcademyMateri::with(['jenjang', 'bab.soalQuiz'])
+                ->find($materiList->first()->id);
+        }
+
+        return view('academy.admin.bab', compact('materiList', 'selectedMateri'));
+    }
 
     public function storeBab(Request $request, AcademyMateri $materi)
     {
+        if ($materi->tipe_kelas !== 'website') {
+            return redirect()->back()->with('error', 'Bab Pelajaran hanya tersedia untuk materi tipe Kelas Website.');
+        }
+
         $data = $request->validate([
             'judul' => 'required|string|max:200',
             'urutan' => 'nullable|integer|min:1',
@@ -303,8 +475,7 @@ class AcademyAdminController extends Controller
 
         AcademyBab::create($data);
 
-        return redirect()->route('academy.admin.materi.show', $materi->id)
-            ->with('success', 'Bab pelajaran berhasil ditambahkan.');
+        return redirect()->back()->with('success', 'Bab pelajaran berhasil ditambahkan.');
     }
 
     public function updateBab(Request $request, AcademyBab $bab)
@@ -339,23 +510,41 @@ class AcademyAdminController extends Controller
 
         $bab->update($data);
 
-        return redirect()->route('academy.admin.materi.show', $bab->academy_materi_id)
-            ->with('success', 'Bab pelajaran berhasil diperbarui.');
+        return redirect()->back()->with('success', 'Bab pelajaran berhasil diperbarui.');
     }
 
     public function destroyBab(AcademyBab $bab)
     {
-        $materiId = $bab->academy_materi_id;
         if ($bab->file_pdf && Storage::disk('public')->exists('academy_pdf/' . $bab->file_pdf)) {
             Storage::disk('public')->delete('academy_pdf/' . $bab->file_pdf);
         }
         $bab->delete();
 
-        return redirect()->route('academy.admin.materi.show', $materiId)
-            ->with('success', 'Bab pelajaran berhasil dihapus.');
+        return redirect()->back()->with('success', 'Bab pelajaran berhasil dihapus.');
     }
 
-    // --- 4. QUIZ & UJIAN AKHIR (4 atau 5 Opsi + Import Excel) ---
+    // --- 4. QUIZ & EVALUASI AKHIR (Halaman Terpisah) + BANK SOAL + IMPORT EXCEL ---
+
+    public function evaluasiIndex(Request $request)
+    {
+        $materiList = AcademyMateri::with('jenjang')
+            ->withCount(['bab', 'soalUjianAkhir', 'soal'])
+            ->orderBy('academy_jenjang_id')
+            ->orderBy('urutan')
+            ->orderBy('id')
+            ->get();
+
+        $selectedMateri = null;
+        if ($request->filled('materi_id')) {
+            $selectedMateri = AcademyMateri::with(['jenjang', 'bab.soalQuiz', 'soalUjianAkhir'])
+                ->find($request->materi_id);
+        } elseif ($materiList->isNotEmpty()) {
+            $selectedMateri = AcademyMateri::with(['jenjang', 'bab.soalQuiz', 'soalUjianAkhir'])
+                ->find($materiList->first()->id);
+        }
+
+        return view('academy.admin.evaluasi', compact('materiList', 'selectedMateri'));
+    }
 
     public function soalIndex(Request $request)
     {
@@ -491,7 +680,7 @@ class AcademyAdminController extends Controller
 
         Excel::import(new AcademySoalImport($materi->id, $babId, $jenis), $request->file('file_excel'));
 
-        return redirect()->route('academy.admin.materi.show', $materi->id)
+        return redirect()->back()
             ->with('success', 'Soal ' . ($jenis === 'quiz' ? 'Quiz' : 'Ujian Akhir') . ' berhasil diimpor dari Excel.');
     }
 
@@ -593,11 +782,15 @@ class AcademyAdminController extends Controller
     public function sertifikatIndex(Request $request)
     {
         $materiList = AcademyMateri::orderBy('judul')->get();
-        $query = AcademyProgress::with(['materi.jenjang', 'user'])
+        $query = AcademyProgress::with(['materi.jenjang', 'user', 'peserta'])
             ->where('lulus_ujian', true);
 
         if ($request->filled('academy_materi_id')) {
             $query->where('academy_materi_id', $request->academy_materi_id);
+        }
+
+        if ($request->filled('sertifikat_status')) {
+            $query->where('sertifikat_status', $request->sertifikat_status);
         }
 
         if ($request->filled('search')) {
@@ -608,15 +801,64 @@ class AcademyAdminController extends Controller
             });
         }
 
-        $sertifikatList = $query->latest('tanggal_lulus')->latest('updated_at')->paginate(15)->withQueryString();
+        $sertifikatList = $query->latest('sertifikat_diajukan_at')
+            ->latest('tanggal_lulus')
+            ->latest('updated_at')
+            ->paginate(15)
+            ->withQueryString();
 
-        return view('academy.admin.sertifikat', compact('sertifikatList', 'materiList'));
+        $stats = [
+            'menunggu' => AcademyProgress::where('lulus_ujian', true)->where('sertifikat_status', 'menunggu')->count(),
+            'disetujui' => AcademyProgress::where('lulus_ujian', true)->where('sertifikat_status', 'disetujui')->count(),
+            'ditolak' => AcademyProgress::where('lulus_ujian', true)->where('sertifikat_status', 'ditolak')->count(),
+            'belum_ajukan' => AcademyProgress::where('lulus_ujian', true)->where('sertifikat_status', 'belum_ajukan')->count(),
+        ];
+
+        return view('academy.admin.sertifikat', compact('sertifikatList', 'materiList', 'stats'));
+    }
+
+    public function setujuiSertifikat(Request $request, AcademyProgress $progress)
+    {
+        if (!$progress->lulus_ujian) {
+            return redirect()->back()->with('error', 'Peserta ini belum lulus ujian sehingga sertifikat belum dapat diterbitkan.');
+        }
+
+        $nomorSertifikat = $progress->nomor_sertifikat;
+        if (empty($nomorSertifikat)) {
+            $nomorSertifikat = 'AFOA-' . date('Y') . '-' . str_pad((string) $progress->id, 4, '0', STR_PAD_LEFT) . '-' . strtoupper(Str::random(3));
+        }
+
+        $progress->update([
+            'nomor_sertifikat' => $nomorSertifikat,
+            'sertifikat_status' => 'disetujui',
+            'sertifikat_disetujui_at' => now(),
+            'sertifikat_disetujui_oleh' => Auth::id(),
+            'catatan_sertifikat' => $request->input('catatan_sertifikat'),
+        ]);
+
+        return redirect()->back()->with('success', 'Sertifikat atas nama "' . $progress->nama_peserta . '" telah disetujui dan diterbitkan.');
+    }
+
+    public function tolakSertifikat(Request $request, AcademyProgress $progress)
+    {
+        $request->validate([
+            'catatan_sertifikat' => 'nullable|string|max:500',
+        ]);
+
+        $progress->update([
+            'sertifikat_status' => 'ditolak',
+            'sertifikat_disetujui_at' => now(),
+            'sertifikat_disetujui_oleh' => Auth::id(),
+            'catatan_sertifikat' => $request->input('catatan_sertifikat'),
+        ]);
+
+        return redirect()->back()->with('success', 'Pengajuan sertifikat ditandai ditolak.');
     }
 
     public function cetakSertifikatAdmin(AcademyProgress $progress)
     {
-        if (!$progress->lulus_ujian) {
-            return redirect()->back()->with('error', 'Peserta ini belum lulus Ujian Akhir sehingga sertifikat belum tersedia.');
+        if (!$progress->isSertifikatDisetujui()) {
+            return redirect()->back()->with('error', 'Sertifikat belum disetujui admin. Klik Setujui terlebih dahulu untuk menerbitkan sertifikat.');
         }
 
         $materi = $progress->materi()->with('jenjang')->firstOrFail();

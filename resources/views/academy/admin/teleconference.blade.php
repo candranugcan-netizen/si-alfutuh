@@ -100,16 +100,19 @@
                                     @endif
                                 </td>
                                 <td class="py-3 px-4 text-end">
-                                    <a href="{{ route('academy.admin.materi.show', $m->id) }}" class="btn btn-sm btn-academy py-1 px-2">
-                                        Kelola
-                                    </a>
-                                    <form action="{{ route('academy.admin.materi.destroy', $m->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus sesi teleconference ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-light border py-1 px-2 text-danger" title="Hapus">
-                                            <i class="bi-trash" aria-hidden="true"></i>
-                                        </button>
-                                    </form>
+                                    <div class="action-group">
+                                        <a href="{{ route('academy.admin.materi.show', $m->id) }}" class="btn btn-academy btn-action">
+                                            <i class="bi-sliders" aria-hidden="true"></i>
+                                            <span>Kelola</span>
+                                        </a>
+                                        <form action="{{ route('academy.admin.materi.destroy', $m->id) }}" method="POST" onsubmit="return confirm('Hapus sesi teleconference ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-light border btn-action btn-action-icon text-danger" title="Hapus" aria-label="Hapus {{ $m->judul }}">
+                                                <i class="bi-trash" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

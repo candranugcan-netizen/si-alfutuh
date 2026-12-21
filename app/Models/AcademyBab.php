@@ -63,8 +63,8 @@ class AcademyBab extends Model
             return null;
         }
 
-        if (preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/', $url, $matches)) {
-            return 'https://www.youtube.com/embed/' . $matches[1];
+        if (preg_match('/(?:(?:m\.)?youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/', $url, $matches)) {
+            return 'https://www.youtube.com/embed/' . $matches[1] . '?rel=0&playsinline=1';
         }
 
         return null;

@@ -649,6 +649,48 @@
             text-decoration: underline;
         }
 
+        /* Mobile Bottom Bar (sama seperti halaman Kelas Saya) */
+        .mobile-bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 1030;
+            background-color: #ffffff;
+            border-top: 1px solid var(--border-subtle);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            padding-top: 0.35rem;
+            padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+        }
+        .mobile-bottom-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.15rem;
+            min-height: 52px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #64748b;
+            text-decoration: none;
+            background: transparent;
+            border: none;
+            width: 100%;
+            padding: 0.2rem;
+        }
+        .mobile-bottom-item i {
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+        .mobile-bottom-item.active {
+            color: var(--academy-navy);
+            font-weight: 700;
+        }
+        .mobile-bottom-item:active {
+            background-color: var(--academy-navy-soft);
+        }
+
         /* Mobile refinements */
         @media (max-width: 991.98px) {
             .academy-navbar .navbar-collapse {
@@ -665,13 +707,55 @@
             }
         }
 
+        @media (max-width: 767.98px) {
+            html, body {
+                scrollbar-width: none;
+                -ms-overflow-style: none;
+            }
+            html::-webkit-scrollbar,
+            body::-webkit-scrollbar {
+                display: none;
+            }
+            .materi-swipe-row {
+                display: flex !important;
+                flex-wrap: nowrap !important;
+                overflow-x: auto;
+                scroll-snap-type: x mandatory;
+                scroll-padding-inline: 1rem;
+                margin-inline: -1rem;
+                padding-inline: 1rem;
+                padding-bottom: 0.25rem;
+                gap: 0.85rem;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                -ms-overflow-style: none;
+            }
+            .materi-swipe-row::-webkit-scrollbar {
+                display: none;
+            }
+            .materi-swipe-row > .materi-card-col {
+                flex: 0 0 84%;
+                max-width: 320px;
+                width: auto;
+                padding-inline: 0;
+                scroll-snap-align: start;
+                scroll-snap-stop: always;
+            }
+            .academy-hero {
+                padding-block: 1.75rem 2rem;
+            }
+            .section-kelas, .section-alur, .section-daftar {
+                padding-block: 2rem;
+            }
+            .academy-footer {
+                padding-bottom: calc(82px + env(safe-area-inset-bottom));
+            }
+        }
+
         @media (max-width: 575.98px) {
             .hero-actions .btn-academy-primary,
             .hero-actions .btn-academy-outline {
                 width: 100%;
-            }
-            .hero-meta-strip {
-                gap: 1rem 1.5rem;
             }
             .catalog-toolbar {
                 padding: 0.85rem;
@@ -679,8 +763,13 @@
             .filter-group {
                 flex-wrap: nowrap;
                 overflow-x: auto;
-                padding-bottom: 0.25rem;
+                padding-bottom: 0.15rem;
                 -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                -ms-overflow-style: none;
+            }
+            .filter-group::-webkit-scrollbar {
+                display: none;
             }
             .filter-btn {
                 flex: 0 0 auto;
@@ -736,30 +825,20 @@
                                 <i class="bi-grid me-1" aria-hidden="true"></i>Pilih Jenjang
                             </a>
                         </li>
-                        <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
-                            @auth
-                                @php
-                                    $navDashboardUrl = route('admin.portal');
-                                    if (!Auth::user()->hasAnyRole(['Super Admin', 'Admin', 'Kepala Sekolah', 'Guru', 'Bendahara', 'Tata Usaha'])) {
-                                        if (Auth::user()->hasRole('Orang Tua')) {
-                                            $navDashboardUrl = route('wali.dashboard');
-                                        } elseif (Auth::user()->hasRole('Komite')) {
-                                            $navDashboardUrl = Auth::user()->email === 'komitetaud@alfutuh.com'
-                                                ? route('taud.admin.keuangan-komite.index')
-                                                : route('keuangan-komite.index');
-                                        }
-                                    }
-                                @endphp
-                                <a class="btn btn-academy-primary nav-cta-btn" href="{{ $navDashboardUrl }}">
-                                    <i class="bi-speedometer2" aria-hidden="true"></i>
-                                    <span>Dashboard</span>
+                        <li class="nav-item ms-lg-2 mt-2 mt-lg-0 d-flex flex-column flex-lg-row gap-2">
+                            @if(!empty($peserta))
+                                <a class="btn btn-academy-primary nav-cta-btn" href="{{ route('academy.kelas-saya') }}">
+                                    <i class="bi-journal-check" aria-hidden="true"></i>
+                                    <span>Kelas Saya</span>
                                 </a>
                             @else
-                                <a class="btn btn-academy-outline nav-cta-btn" href="{{ route('login') }}">
-                                    <i class="bi-box-arrow-in-right" aria-hidden="true"></i>
-                                    <span>Portal Masuk</span>
+                                <a class="btn btn-academy-outline nav-cta-btn" href="{{ route('academy.login') }}">
+                                    <span>Masuk Peserta</span>
                                 </a>
-                            @endauth
+                                <a class="btn btn-academy-primary nav-cta-btn" href="{{ route('academy.register') }}">
+                                    <span>Daftar Academy</span>
+                                </a>
+                            @endif
                         </li>
                     </ul>
                 </div>
@@ -776,10 +855,10 @@
                         <h1 class="hero-title">
                             Belajar Daring Terstruktur di Al Futuh Online Academy
                         </h1>
-                        <p class="hero-lead">
+                        <p class="hero-lead d-none d-md-block">
                             Platform pembelajaran Sekolah Islam Al Futuh dengan dua format belajar: kelas mandiri melalui website (video, modul PDF, quiz, ujian akhir bersertifikat) dan kelas teleconference terjadwal bersama pengajar.
                         </p>
-                        <div class="hero-actions d-flex flex-wrap gap-2 gap-sm-3">
+                        <div class="hero-actions d-flex flex-wrap gap-2 gap-sm-3 mt-3 mt-md-0">
                             <a href="#kelas-online" class="btn btn-academy-primary">
                                 <i class="bi-journal-bookmark" aria-hidden="true"></i>
                                 <span>Lihat Katalog Kelas</span>
@@ -790,7 +869,7 @@
                         </div>
 
                         @if($totalMateriSemua > 0)
-                            <div class="hero-meta-strip" aria-label="Ringkasan materi yang tersedia">
+                            <div class="hero-meta-strip d-none d-lg-flex" aria-label="Ringkasan materi yang tersedia">
                                 <div class="hero-meta-item">
                                     <div class="hero-meta-value">{{ $totalJenjangAktif }}</div>
                                     <div class="hero-meta-label">Jenjang Aktif</div>
@@ -807,7 +886,7 @@
                         @endif
                     </div>
 
-                    <div class="col-lg-5">
+                    <div class="col-lg-5 d-none d-lg-block">
                         <div class="lms-overview-panel">
                             <div class="lms-panel-head">
                                 <img src="{{ asset('img/logo_academy.jpeg') }}" alt="Lambang resmi Al Futuh Online Academy" width="56" height="56" fetchpriority="high" class="lms-panel-logo">
@@ -868,11 +947,8 @@
         <!-- Katalog Kelas & Materi -->
         <section class="section-kelas" id="kelas-online">
             <div class="academy-container">
-                <div class="mb-4">
+                <div class="mb-3 mb-md-4">
                     <h2 class="section-heading">Katalog Kelas &amp; Materi</h2>
-                    <p class="text-muted mb-0" style="max-width: 660px;">
-                        Filter berdasarkan tipe kelas, jenjang, atau kata kunci untuk menemukan materi yang sudah terbuka maupun yang akan segera dimulai.
-                    </p>
                 </div>
 
                 @if($totalMateriSemua === 0)
@@ -910,9 +986,10 @@
 
                             <div class="col-12 col-lg-5">
                                 <div class="filter-group justify-content-lg-end" role="group" aria-label="Filter tipe kelas">
-                                    <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">Semua Kelas</button>
-                                    <button type="button" class="filter-btn" data-filter="website" aria-pressed="false">Kelas Website</button>
+                                    <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">Semua</button>
+                                    <button type="button" class="filter-btn" data-filter="website" aria-pressed="false">Website</button>
                                     <button type="button" class="filter-btn" data-filter="teleconference" aria-pressed="false">Teleconference</button>
+                                    <button type="button" class="filter-btn" data-filter="quiz" aria-pressed="false">Hanya Quiz</button>
                                 </div>
                             </div>
                         </div>
@@ -935,14 +1012,11 @@
                                 <div class="jenjang-header">
                                     <div>
                                         <h3 class="jenjang-title">{{ $jenjang->nama_jenjang }}</h3>
-                                        @if($jenjang->deskripsi)
-                                            <p class="text-muted small mb-0 mt-1">{{ $jenjang->deskripsi }}</p>
-                                        @endif
                                     </div>
                                     <span class="small fw-semibold text-muted jenjang-count">{{ $jenjang->materi->count() }} Materi</span>
                                 </div>
 
-                                <div class="row g-3 g-md-4">
+                                <div class="row g-3 g-md-4 materi-swipe-row">
                                     @foreach($jenjang->materi as $m)
                                         @php $terbuka = $m->isTerbukaPublik(); @endphp
                                         <div class="col-12 col-sm-6 col-lg-4 materi-card-col"
@@ -954,15 +1028,17 @@
                                                     <span class="materi-type-label">
                                                         @if($m->tipe_kelas === 'teleconference')
                                                             <i class="bi-camera-video" aria-hidden="true"></i>Teleconference
+                                                        @elseif($m->tipe_kelas === 'quiz')
+                                                            <i class="bi-key" aria-hidden="true"></i>Hanya Quiz
                                                         @else
                                                             <i class="bi-laptop" aria-hidden="true"></i>Kelas Website
                                                         @endif
                                                     </span>
 
-                                                    @if($terbuka)
-                                                        <span class="materi-status materi-status-open">Terbuka</span>
+                                                    @if($m->is_berbayar && (int) $m->harga > 0)
+                                                        <span class="materi-status materi-status-wait">{{ $m->harga_formatted }}</span>
                                                     @else
-                                                        <span class="materi-status materi-status-wait">Terjadwal</span>
+                                                        <span class="materi-status materi-status-open">Gratis</span>
                                                     @endif
                                                 </div>
 
@@ -977,6 +1053,11 @@
                                                             <div>
                                                                 <i class="bi-book me-1" aria-hidden="true"></i>
                                                                 {{ $m->bab_count }} Bab Pelajaran, Quiz &amp; Sertifikat
+                                                            </div>
+                                                        @elseif($m->tipe_kelas === 'quiz')
+                                                            <div>
+                                                                <i class="bi-patch-question me-1" aria-hidden="true"></i>
+                                                                {{ $m->soal_ujian_akhir_count ?? 0 }} Soal Quiz &bull; Akses dengan Token
                                                             </div>
                                                         @else
                                                             <div>
@@ -996,17 +1077,22 @@
 
                                                 <div class="materi-card-footer">
                                                     @if($terbuka)
-                                                        @if($m->tipe_kelas === 'teleconference' && $m->link_teleconference)
-                                                            <a href="{{ $m->link_teleconference }}" target="_blank" rel="noopener noreferrer" class="btn btn-academy-primary w-100">
-                                                                <i class="bi-camera-video" aria-hidden="true"></i>
-                                                                <span>Gabung Teleconference</span>
-                                                            </a>
-                                                        @else
-                                                            <a href="{{ route('academy.belajar', $m->id) }}" class="btn btn-academy-primary w-100">
+                                                        @php $pd = isset($pendaftaranMap) ? ($pendaftaranMap[$m->id] ?? null) : null; @endphp
+                                                        <a href="{{ route('academy.belajar', $m->id) }}" class="btn btn-academy-primary w-100">
+                                                            @if($pd && $pd->status === 'aktif')
                                                                 <i class="bi-play-circle" aria-hidden="true"></i>
-                                                                <span>Mulai Belajar</span>
-                                                            </a>
-                                                        @endif
+                                                                <span>{{ $m->tipe_kelas === 'quiz' ? 'Kerjakan Quiz' : 'Buka Materi' }}</span>
+                                                            @elseif($pd && $pd->status === 'pending')
+                                                                <i class="bi-clock-history" aria-hidden="true"></i>
+                                                                <span>Menunggu Konfirmasi</span>
+                                                            @elseif($m->tipe_kelas === 'quiz')
+                                                                <i class="bi-key" aria-hidden="true"></i>
+                                                                <span>Masuk dengan Token</span>
+                                                            @else
+                                                                <i class="bi-journal-check" aria-hidden="true"></i>
+                                                                <span>{{ ($m->is_berbayar && (int) $m->harga > 0) ? 'Daftar & Bayar' : 'Daftar Gratis' }}</span>
+                                                            @endif
+                                                        </a>
                                                     @else
                                                         <button type="button" class="btn btn-light border w-100" style="min-height: 44px; border-radius: var(--radius-sm);" disabled>
                                                             <i class="bi-lock me-1" aria-hidden="true"></i>Belum Dibuka
@@ -1029,11 +1115,8 @@
             <div class="academy-container">
                 <div class="row gy-4 gx-lg-5 align-items-start">
                     <div class="col-lg-5">
-                        <h2 class="section-heading">Alur Belajar Hingga Sertifikat PDF</h2>
-                        <p class="text-muted mb-0">
-                            Setiap kelas website disusun berurutan supaya peserta memahami pelajaran secara utuh dari bab pertama hingga ujian akhir.
-                        </p>
-                        <div class="alur-note-box">
+                        <h2 class="section-heading mb-3">Alur Belajar Hingga Sertifikat PDF</h2>
+                        <div class="alur-note-box mt-0">
                             <div class="fw-bold mb-1">Untuk Kelas Teleconference</div>
                             Sesi tatap muka daring dapat langsung diikuti melalui tautan rapat pada kartu materi saat jadwal sudah berstatus Terbuka.
                         </div>
@@ -1080,10 +1163,7 @@
             <div class="academy-container">
                 <div class="row gy-4 gx-lg-5 align-items-center">
                     <div class="col-lg-5">
-                        <h2 class="section-heading">Konsultasi &amp; Informasi Kelas</h2>
-                        <p class="mb-4" style="color: #cbd5e1;">
-                            Memerlukan informasi jadwal teleconference, akses materi, atau pembukaan kelas berikutnya? Kirim pertanyaan Anda langsung ke Admin Sekolah Islam Al Futuh.
-                        </p>
+                        <h2 class="section-heading mb-3">Konsultasi &amp; Informasi Kelas</h2>
                         <div class="contact-info-box">
                             <div class="fw-bold text-white small mb-2">Kontak Resmi Sekolah Islam Al Futuh</div>
                             <div class="contact-info-row">
@@ -1139,6 +1219,41 @@
             </div>
         </div>
     </footer>
+
+    <!-- Bottom Navigation Khusus Mobile -->
+    <nav class="mobile-bottom-bar d-md-none" aria-label="Navigasi bawah mobile">
+        <a href="#kelas-online" class="mobile-bottom-item active">
+            <i class="bi-grid" aria-hidden="true"></i>
+            <span>Katalog</span>
+        </a>
+        @if(!empty($peserta))
+            <a href="{{ route('academy.kelas-saya') }}" class="mobile-bottom-item">
+                <i class="bi-journal-check" aria-hidden="true"></i>
+                <span>Kelas Saya</span>
+            </a>
+            <a href="{{ route('academy.sertifikat-saya') }}" class="mobile-bottom-item">
+                <i class="bi-award" aria-hidden="true"></i>
+                <span>Sertifikat</span>
+            </a>
+            <a href="#alur-belajar" class="mobile-bottom-item">
+                <i class="bi-signpost-split" aria-hidden="true"></i>
+                <span>Alur</span>
+            </a>
+        @else
+            <a href="#alur-belajar" class="mobile-bottom-item">
+                <i class="bi-signpost-split" aria-hidden="true"></i>
+                <span>Alur</span>
+            </a>
+            <a href="{{ route('academy.login') }}" class="mobile-bottom-item">
+                <i class="bi-box-arrow-in-right" aria-hidden="true"></i>
+                <span>Masuk</span>
+            </a>
+            <a href="{{ route('academy.register') }}" class="mobile-bottom-item">
+                <i class="bi-person-plus" aria-hidden="true"></i>
+                <span>Daftar</span>
+            </a>
+        @endif
+    </nav>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" defer></script>
     <script>

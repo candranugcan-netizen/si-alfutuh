@@ -50,10 +50,21 @@ Route::get('/', [FrontController::class, 'portal'])->name('home');
 Route::get('/ra', [FrontController::class, 'ra'])->name('ra.home');
 Route::get('/taud', [FrontController::class, 'taud'])->name('taud.home');
 Route::get('/academy', [AcademyPublicController::class, 'landing'])->name('academy.home');
+Route::get('/academy/daftar', [AcademyPublicController::class, 'showRegister'])->name('academy.register');
+Route::post('/academy/daftar', [AcademyPublicController::class, 'register'])->name('academy.register.submit');
+Route::get('/academy/masuk', [AcademyPublicController::class, 'showLogin'])->name('academy.login');
+Route::post('/academy/masuk', [AcademyPublicController::class, 'login'])->name('academy.login.submit');
+Route::post('/academy/keluar', [AcademyPublicController::class, 'logout'])->name('academy.logout');
+Route::get('/academy/kelas-saya', [AcademyPublicController::class, 'kelasSaya'])->name('academy.kelas-saya');
+Route::get('/academy/sertifikat-saya', [AcademyPublicController::class, 'sertifikatSaya'])->name('academy.sertifikat-saya');
+Route::post('/academy/token', [AcademyPublicController::class, 'masukDenganToken'])->name('academy.token.enter');
+Route::post('/academy/belajar/{materi}/daftar', [AcademyPublicController::class, 'daftarMateri'])->name('academy.materi.daftar');
+Route::post('/academy/belajar/{materi}/verifikasi-token', [AcademyPublicController::class, 'verifikasiToken'])->name('academy.token.verify');
 Route::get('/academy/belajar/{materi}', [AcademyPublicController::class, 'belajar'])->name('academy.belajar');
 Route::post('/academy/belajar/{materi}/bab/{bab}/selesai', [AcademyPublicController::class, 'selesaiBab'])->name('academy.bab.selesai');
 Route::post('/academy/belajar/{materi}/bab/{bab}/quiz', [AcademyPublicController::class, 'submitQuiz'])->name('academy.quiz.submit');
 Route::post('/academy/belajar/{materi}/ujian', [AcademyPublicController::class, 'submitUjianAkhir'])->name('academy.ujian.submit');
+Route::post('/academy/belajar/{materi}/ajukan-sertifikat', [AcademyPublicController::class, 'ajukanSertifikat'])->name('academy.sertifikat.ajukan');
 Route::get('/academy/belajar/{materi}/sertifikat', [AcademyPublicController::class, 'cetakSertifikat'])->name('academy.sertifikat');
 Route::post('/taud/ppdb/daftar', [\App\Http\Controllers\Taud\PpdbController::class, 'store'])->name('taud.ppdb.store');
 Route::post('/ppdb/daftar', [PpdbController::class, 'store'])->name('ppdb.store');
@@ -383,14 +394,23 @@ Route::middleware('auth')->group(function () {
         Route::post('/materi', [AcademyAdminController::class, 'storeMateri'])->name('materi.store');
         Route::get('/materi/{materi}', [AcademyAdminController::class, 'showMateri'])->name('materi.show');
         Route::put('/materi/{materi}', [AcademyAdminController::class, 'updateMateri'])->name('materi.update');
+        Route::post('/materi/{materi}/regenerate-token', [AcademyAdminController::class, 'regenerateToken'])->name('materi.regenerate-token');
         Route::delete('/materi/{materi}', [AcademyAdminController::class, 'destroyMateri'])->name('materi.destroy');
 
-        // 3. Bab-bab Materi
+        // 2b. Pendaftaran & Konfirmasi Pembayaran Manual
+        Route::get('/pendaftaran', [AcademyAdminController::class, 'pendaftaranIndex'])->name('pendaftaran.index');
+        Route::post('/pendaftaran/{pendaftaran}/setujui', [AcademyAdminController::class, 'setujuiPendaftaran'])->name('pendaftaran.setujui');
+        Route::post('/pendaftaran/{pendaftaran}/tolak', [AcademyAdminController::class, 'tolakPendaftaran'])->name('pendaftaran.tolak');
+        Route::delete('/pendaftaran/{pendaftaran}', [AcademyAdminController::class, 'destroyPendaftaran'])->name('pendaftaran.destroy');
+
+        // 3. Bab-bab Materi (Halaman Terpisah khusus Kelas Website)
+        Route::get('/bab', [AcademyAdminController::class, 'babIndex'])->name('bab.index');
         Route::post('/materi/{materi}/bab', [AcademyAdminController::class, 'storeBab'])->name('bab.store');
         Route::put('/bab/{bab}', [AcademyAdminController::class, 'updateBab'])->name('bab.update');
         Route::delete('/bab/{bab}', [AcademyAdminController::class, 'destroyBab'])->name('bab.destroy');
 
-        // 4. Bank Soal Quiz & Ujian Akhir + Import Excel
+        // 4. Quiz & Evaluasi Akhir (Halaman Terpisah) + Bank Soal + Import Excel
+        Route::get('/evaluasi', [AcademyAdminController::class, 'evaluasiIndex'])->name('evaluasi.index');
         Route::get('/soal', [AcademyAdminController::class, 'soalIndex'])->name('soal.index');
         Route::get('/soal/template-excel', [AcademyAdminController::class, 'downloadTemplateSoal'])->name('soal.template');
         Route::post('/materi/{materi}/soal', [AcademyAdminController::class, 'storeSoal'])->name('soal.store');
@@ -405,6 +425,8 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/sertifikat', [AcademyAdminController::class, 'sertifikatIndex'])->name('sertifikat.index');
         Route::get('/sertifikat/export', [AcademyAdminController::class, 'exportSertifikat'])->name('sertifikat.export');
+        Route::post('/sertifikat/{progress}/setujui', [AcademyAdminController::class, 'setujuiSertifikat'])->name('sertifikat.setujui');
+        Route::post('/sertifikat/{progress}/tolak', [AcademyAdminController::class, 'tolakSertifikat'])->name('sertifikat.tolak');
         Route::get('/sertifikat/{progress}/cetak', [AcademyAdminController::class, 'cetakSertifikatAdmin'])->name('sertifikat.cetak');
     });
 });

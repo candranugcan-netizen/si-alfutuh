@@ -18,6 +18,10 @@ class AcademyMateri extends Model
         'judul',
         'deskripsi',
         'tipe_kelas',
+        'is_berbayar',
+        'harga',
+        'info_rekening',
+        'token_akses',
         'link_teleconference',
         'jadwal_teleconference',
         'jadwal_buka_at',
@@ -28,6 +32,8 @@ class AcademyMateri extends Model
 
     protected $casts = [
         'is_published' => 'boolean',
+        'is_berbayar' => 'boolean',
+        'harga' => 'integer',
         'jadwal_buka_at' => 'datetime',
         'jadwal_teleconference' => 'datetime',
     ];
@@ -58,6 +64,38 @@ class AcademyMateri extends Model
     public function progress(): HasMany
     {
         return $this->hasMany(AcademyProgress::class, 'academy_materi_id');
+    }
+
+    public function pendaftaran(): HasMany
+    {
+        return $this->hasMany(AcademyPendaftaran::class, 'academy_materi_id');
+    }
+
+    public function isQuizOnly(): bool
+    {
+        return $this->tipe_kelas === 'quiz';
+    }
+
+    public function hasSertifikat(): bool
+    {
+        if ($this->tipe_kelas !== 'website') {
+            return false;
+        }
+        if (array_key_exists('soal_ujian_akhir_count', $this->attributes)) {
+            return (int) $this->attributes['soal_ujian_akhir_count'] > 0;
+        }
+        if ($this->relationLoaded('soalUjianAkhir')) {
+            return $this->soalUjianAkhir->isNotEmpty();
+        }
+        return $this->soalUjianAkhir()->exists();
+    }
+
+    public function getHargaFormattedAttribute(): string
+    {
+        if (!$this->is_berbayar || (int) $this->harga <= 0) {
+            return 'Gratis';
+        }
+        return 'Rp ' . number_format((int) $this->harga, 0, ',', '.');
     }
 
     /**
