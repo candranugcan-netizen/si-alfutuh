@@ -37,4 +37,11 @@ return [
 
     'database_migration_key' => env('DB_MIGRATION_KEY'),
 
+    'seed_passwords' => [
+        'admin1' => env('SEED_ADMIN1_PASSWORD'),
+        'admin2' => env('SEED_ADMIN2_PASSWORD'),
+        'komite_ra' => env('SEED_KOMITE_PASSWORD'),
+        'komite_taud' => env('SEED_KOMITE_TAUD_PASSWORD'),
+    ],
+
 ];

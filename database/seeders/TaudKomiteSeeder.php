@@ -17,11 +17,16 @@ class TaudKomiteSeeder extends Seeder
     {
         Role::firstOrCreate(['name' => 'Komite', 'guard_name' => 'web']);
 
+        $komiteTaudPassword = config('services.seed_passwords.komite_taud') ?? env('SEED_KOMITE_TAUD_PASSWORD');
+        if (empty($komiteTaudPassword)) {
+            throw new \RuntimeException('SEED_KOMITE_TAUD_PASSWORD belum diatur di file .env.');
+        }
+
         $user = User::firstOrCreate(
             ['email' => 'komitetaud@alfutuh.com'],
             [
                 'name' => 'Komite TAUD Al Futuh',
-                'password' => Hash::make('alfutuh123'),
+                'password' => Hash::make($komiteTaudPassword),
             ]
         );
 
