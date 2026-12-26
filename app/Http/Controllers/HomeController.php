@@ -8,6 +8,7 @@ use App\Models\Guru;
 use App\Models\Kelas;
 use App\Models\Transaksi;
 use App\Models\KategoriTransaksi;
+use App\Models\TahunAjaran;
 use Carbon\Carbon;
 
 class HomeController extends Controller
@@ -64,6 +65,7 @@ class HomeController extends Controller
         $siswaBelumBayarSpp = max(0, $totalSiswa - $siswaSudahBayarSpp);
 
         $daftarTahunPilihan = range(Carbon::now()->year - 1, Carbon::now()->year + 3);
+        $tahunAktif = TahunAjaran::getActive();
 
         return view('dashboard', compact(
             'totalSiswa', 'totalGuru', 'totalKelas', 'totalAlumni',
@@ -71,7 +73,8 @@ class HomeController extends Controller
             'labelKelas', 'dataSiswaPerKelas',
             'siswaSudahBayarSpp', 'siswaBelumBayarSpp',
             'periodeBulanIni', 'bulanDipilih', 'tahunDipilih',
-            'daftarBulanIndo', 'daftarTahunPilihan'
+            'daftarBulanIndo', 'daftarTahunPilihan',
+            'tahunAktif'
         ));
     }
 }

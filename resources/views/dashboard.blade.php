@@ -135,13 +135,77 @@
     }
     @media (max-width: 575.98px) {
         .ra-welcome-banner {
-            padding: 1.25rem;
+            padding: 1.15rem;
+            border-radius: 10px;
+            margin-bottom: 1rem !important;
+        }
+        .ra-welcome-banner h1 {
+            font-size: 1.2rem;
+        }
+        .ra-welcome-actions {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.5rem;
+            width: 100%;
+        }
+        .ra-welcome-actions .btn {
+            width: 100%;
+            justify-content: center;
+            min-height: 42px;
+            padding: 0.45rem 0.65rem !important;
+            font-size: 0.82rem;
+        }
+        .ra-welcome-actions .btn-update-span {
+            grid-column: 1 / -1;
+        }
+        .ra-kpi-row {
+            margin-left: -0.35rem;
+            margin-right: -0.35rem;
+            margin-bottom: 0.35rem !important;
+        }
+        .ra-kpi-row > [class*="col-"] {
+            padding-left: 0.35rem;
+            padding-right: 0.35rem;
+            margin-bottom: 0.7rem !important;
         }
         .ra-kpi-card {
-            padding: 1rem;
+            padding: 0.9rem;
+            flex-direction: column-reverse;
+            align-items: flex-start;
+            justify-content: flex-start;
+            gap: 0.55rem;
+        }
+        .ra-kpi-icon {
+            width: 36px;
+            height: 36px;
+            font-size: 0.95rem;
+            border-radius: 8px;
+        }
+        .ra-kpi-label {
+            font-size: 0.76rem;
+            margin-bottom: 0.15rem;
         }
         .ra-kpi-value {
-            font-size: 1.4rem;
+            font-size: 1.45rem;
+        }
+        .ra-kpi-unit {
+            font-size: 0.74rem;
+        }
+        .ra-panel-header {
+            padding: 0.85rem 1rem;
+        }
+        .ra-panel-title {
+            font-size: 0.95rem;
+        }
+        .ra-chart-bar-wrap {
+            height: 230px !important;
+        }
+        .ra-quick-link {
+            padding: 0.75rem 0.85rem;
+            min-height: 52px;
+        }
+        .ra-quick-col-last {
+            margin-bottom: 0.75rem !important;
         }
     }
 </style>
@@ -158,10 +222,18 @@
         <div>
             <h1 class="h4 font-weight-bold text-white mb-1">Dashboard RA Al Futuh</h1>
             <p class="small mb-0" style="color: #d1fae5;">
-                Tahun Ajaran {{ date('Y') }}/{{ date('Y') + 1 }} &bull; Ringkasan data siswa, guru, kelas, dan status SPP.
+                @if(!empty($tahunAktif))
+                    Tahun Ajaran <strong>{{ $tahunAktif->nama }}</strong> (Semester {{ $tahunAktif->semester }})
+                    @if($tahunAktif->tanggal_mulai && $tahunAktif->tanggal_selesai)
+                        &bull; {{ $tahunAktif->tanggal_mulai->translatedFormat('d M Y') }} - {{ $tahunAktif->tanggal_selesai->translatedFormat('d M Y') }}
+                    @endif
+                @else
+                    Belum ada Tahun Ajaran aktif.
+                    <a href="{{ route('tahun-ajaran.index') }}" class="text-white font-weight-bold text-decoration-underline">Atur sekarang</a>
+                @endif
             </p>
         </div>
-        <div class="d-flex flex-wrap" style="gap: 0.5rem;">
+        <div class="d-flex flex-wrap ra-welcome-actions" style="gap: 0.5rem;">
             <a href="{{ route('siswa.index') }}" class="btn btn-sm font-weight-bold px-3 d-inline-flex align-items-center" style="background-color: #ffffff; color: #14532d; border-radius: 8px; min-height: 40px;">
                 <i class="fas fa-users mr-2" aria-hidden="true"></i> Data Siswa
             </a>
@@ -169,7 +241,7 @@
                 <i class="fas fa-wallet mr-2" aria-hidden="true"></i> Buku Kas &amp; SPP
             </a>
             @hasanyrole('Super Admin|Admin')
-            <button type="button" class="btn btn-sm font-weight-bold px-3 d-inline-flex align-items-center" data-toggle="modal" data-target="#modalUpdateAplikasi" style="background-color: rgba(255,255,255,0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; min-height: 40px;">
+            <button type="button" class="btn btn-sm font-weight-bold px-3 d-inline-flex align-items-center btn-update-span" data-toggle="modal" data-target="#modalUpdateAplikasi" style="background-color: rgba(255,255,255,0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; min-height: 40px;">
                 <i class="fas fa-bullhorn mr-2" aria-hidden="true"></i> Info Pembaruan
             </button>
             @endhasanyrole
@@ -178,7 +250,7 @@
 </section>
 
 <!-- Baris 1: 4 Kartu KPI -->
-<div class="row mb-2">
+<div class="row mb-2 ra-kpi-row">
     <div class="col-6 col-xl-3 mb-3">
         <a href="{{ route('siswa.index') }}" class="ra-kpi-card">
             <div class="min-w-0">
@@ -241,7 +313,7 @@
                 <a href="{{ route('kelas.index') }}" class="small font-weight-bold text-decoration-none" style="color: #1b6e42;">Kelola Kelas</a>
             </div>
             <div class="p-3 p-md-4">
-                <div style="height: 290px; position: relative;">
+                <div class="ra-chart-bar-wrap" style="height: 290px; position: relative;">
                     <canvas id="barKelas"></canvas>
                 </div>
             </div>
@@ -371,7 +443,7 @@
                             </div>
                         </a>
                     </div>
-                    <div class="col-12 col-sm-6 mb-3 mb-sm-0">
+                    <div class="col-12 col-sm-6 mb-3 mb-sm-0 ra-quick-col-last">
                         <a href="{{ route('keuangan-komite.index') }}" class="ra-quick-link">
                             <span class="ra-quick-icon" aria-hidden="true"><i class="fas fa-hand-holding-usd"></i></span>
                             <div class="min-w-0">

@@ -1,12 +1,17 @@
 <nav class="ra-sidebar-nav" aria-label="Menu Admin RA Al Futuh">
 <ul class="navbar-nav sidebar ra-sidebar accordion" id="accordionSidebar">
-    <a class="sidebar-brand d-flex align-items-center" href="{{ route('dashboard') }}">
-        <img src="{{ asset('img/logo_ra.png') }}" alt="Logo RA Al Futuh" width="40" height="40" class="sidebar-brand-logo">
-        <div class="sidebar-brand-text">
-            <span class="brand-name">RA Al Futuh</span>
-            <span class="brand-role">Panel Admin</span>
-        </div>
-    </a>
+    <div class="sidebar-brand d-flex align-items-center">
+        <a class="d-flex align-items-center text-decoration-none min-w-0" href="{{ route('dashboard') }}">
+            <img src="{{ asset('img/logo_ra.png') }}" alt="Logo RA Al Futuh" width="40" height="40" class="sidebar-brand-logo">
+            <div class="sidebar-brand-text">
+                <span class="brand-name">RA Al Futuh</span>
+                <span class="brand-role">Panel Admin</span>
+            </div>
+        </a>
+        <button type="button" id="raSidebarCloseMobile" class="btn btn-light border d-md-none ml-auto" style="min-width: 38px; min-height: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px;" aria-label="Tutup menu navigasi">
+            <i class="fas fa-times text-muted" aria-hidden="true"></i>
+        </button>
+    </div>
 
     @hasanyrole('Orang Tua')
     <div class="sidebar-heading mt-2">Wali Murid</div>

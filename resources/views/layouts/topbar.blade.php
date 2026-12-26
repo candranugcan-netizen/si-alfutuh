@@ -1,11 +1,11 @@
 <header class="navbar navbar-expand navbar-light ra-topbar mb-4 static-top">
-    <button id="sidebarToggleTop" class="btn btn-light border d-md-none mr-3" type="button" style="min-width: 44px; min-height: 44px;" aria-label="Buka atau tutup menu navigasi">
+    <button id="sidebarToggleTop" class="btn btn-light border d-md-none mr-2" type="button" style="min-width: 42px; min-height: 42px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px;" aria-label="Buka atau tutup menu navigasi">
         <i class="fas fa-bars" aria-hidden="true"></i>
     </button>
 
-    <div class="d-none d-sm-block">
-        <div class="ra-topbar-title">@yield('title', 'Dashboard Admin')</div>
-        <div class="ra-topbar-sub">Sistem Informasi RA Al Futuh</div>
+    <div class="min-w-0 mr-2">
+        <div class="ra-topbar-title text-truncate">@yield('title', 'Dashboard Admin')</div>
+        <div class="ra-topbar-sub d-none d-sm-block">Sistem Informasi RA Al Futuh</div>
     </div>
 
     <ul class="navbar-nav ml-auto align-items-center">

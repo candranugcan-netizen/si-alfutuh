@@ -7,6 +7,7 @@ use App\Models\Siswa;
 use App\Models\User;
 use App\Models\OrangTua;
 use App\Models\Kelas;
+use App\Models\TahunAjaran;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\File;
@@ -24,6 +25,11 @@ class PpdbController extends Controller
 
     public function store(Request $request)
     {
+        $tahunAktif = TahunAjaran::getActive();
+        if ($tahunAktif && array_key_exists('buka_penerimaan', $tahunAktif->getAttributes()) && !$tahunAktif->buka_penerimaan) {
+            return redirect('/#ppdb')->with('error', "Pendaftaran PPDB untuk Tahun Ajaran {$tahunAktif->nama} Semester {$tahunAktif->semester} sedang ditutup.");
+        }
+
         $request->validate([
             'nama_lengkap' => 'required',
             'nik_atau_akta' => 'required|unique:ppdb_pendaftaran',
@@ -121,7 +127,9 @@ class PpdbController extends Controller
             'ditolak'  => PpdbPendaftaran::where('status', 'Ditolak')->count(),
         ];
 
-        return view('ppdb.index', compact('pendaftar', 'stats'));
+        $tahunAktif = TahunAjaran::getActive();
+
+        return view('ppdb.index', compact('pendaftar', 'stats', 'tahunAktif'));
     }
 
     public function show($id)
@@ -193,13 +201,16 @@ class PpdbController extends Controller
         $kelasDefault = Kelas::first();
         $kelasId = $kelasDefault ? $kelasDefault->id : 1;
 
+        $tahunAktif = TahunAjaran::getActive();
+        $tahunMasuk = ($tahunAktif && $tahunAktif->tahun_mulai) ? $tahunAktif->tahun_mulai : (int) date('Y');
+
         // D. MASUKKAN DATA KE TABEL SISWA (Presisi 100% dengan database)
         Siswa::create([
             'kelas_id' => $kelasId,
             'orang_tua_id' => $profilOrtu->id,
             'nominal_spp' => 90000.00, // Standar SPP seperti di database
             'status_siswa' => 'Aktif',
-            'tahun_masuk' => date('Y'),
+            'tahun_masuk' => $tahunMasuk,
 
             // File Dokumen
             'foto_anak' => $pendaftaran->file_foto,

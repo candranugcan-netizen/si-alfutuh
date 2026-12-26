@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Master;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreTahunAjaranRequest extends FormRequest
 {
@@ -14,16 +15,21 @@ class StoreTahunAjaranRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nama' => ['required', 'string', 'max:50'],
-            'semester' => ['required', 'in:Ganjil,Genap'],
-            'is_active' => ['nullable', 'boolean']
+            'tahun_mulai' => ['required_without:nama', 'nullable', 'integer', 'min:2020', 'max:2100'],
+            'nama' => ['nullable', 'string', 'max:50'],
+            'semester' => ['required', Rule::in(['Ganjil', 'Genap'])],
+            'is_active' => ['nullable', 'boolean'],
+            'buka_penerimaan' => ['nullable', 'boolean'],
+            'buka_kenaikan' => ['nullable', 'boolean'],
+            'buka_kelulusan' => ['nullable', 'boolean'],
+            'keterangan' => ['nullable', 'string', 'max:255'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'nama.required' => 'Nama Tahun Ajaran wajib diisi (Contoh: 2026/2027).',
+            'tahun_mulai.required_without' => 'Tahun Mulai wajib diisi (contoh: 2026).',
             'semester.required' => 'Semester wajib dipilih.',
         ];
     }

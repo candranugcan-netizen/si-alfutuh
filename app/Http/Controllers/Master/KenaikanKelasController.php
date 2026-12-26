@@ -24,6 +24,7 @@ class KenaikanKelasController extends Controller
         $kelasId = $request->kelas_id;
         $kelasList = Kelas::all();
         $tahunAjaranList = TahunAjaran::all();
+        $tahunAktif = TahunAjaran::getActive();
 
         $siswaList = [];
         // Jika admin sudah memilih filter kelas, ambil siswa di kelas tersebut yang berstatus Aktif
@@ -34,13 +35,27 @@ class KenaikanKelasController extends Controller
                               ->get();
         }
 
-        return view('master.kenaikan_kelas.index', compact('kelasList', 'tahunAjaranList', 'siswaList', 'kelasId'));
+        return view('master.kenaikan_kelas.index', compact('kelasList', 'tahunAjaranList', 'siswaList', 'kelasId', 'tahunAktif'));
     }
 
     public function process(ProsesKenaikanKelasRequest $request)
     {
-        // Logika bisnis utama sudah ditangani oleh Service dengan aman
-        $this->kenaikanKelasService->prosesMutasiMassal($request->validated());
+        $validated = $request->validated();
+        $tahunAktif = TahunAjaran::getActive();
+
+        if ($tahunAktif && array_key_exists('buka_kenaikan', $tahunAktif->getAttributes())) {
+            $aksi = strtolower((string) ($validated['aksi'] ?? $request->input('aksi', '')));
+            $isKelulusan = str_contains($aksi, 'lulus');
+
+            if ($isKelulusan && !$tahunAktif->buka_kelulusan) {
+                return redirect()->back()->with('error', "Proses kelulusan pada Tahun Ajaran {$tahunAktif->nama} Semester {$tahunAktif->semester} sedang ditutup. Buka melalui menu Tahun Ajaran terlebih dahulu.");
+            }
+            if (!$isKelulusan && !$tahunAktif->buka_kenaikan) {
+                return redirect()->back()->with('error', "Proses kenaikan kelas pada Tahun Ajaran {$tahunAktif->nama} Semester {$tahunAktif->semester} sedang ditutup. Buka melalui menu Tahun Ajaran terlebih dahulu.");
+            }
+        }
+
+        $this->kenaikanKelasService->prosesMutasiMassal($validated);
 
         return redirect()->back()->with('success', 'Proses mutasi kelas berhasil dieksekusi secara massal!');
     }

@@ -11,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="{{ asset('css/modern-select.css') }}" rel="stylesheet">
 
     <style>
         :root {
@@ -29,6 +30,10 @@
             --text-muted: #64748b;
             --border-subtle: #e2e8f0;
             --sidebar-width: 272px;
+
+            --ms-accent: #0f3b5c;
+            --ms-accent-deep: #0b2438;
+            --ms-accent-soft: #eef5fa;
         }
 
         body {
@@ -353,6 +358,107 @@
             color: var(--academy-navy-deep);
         }
 
+        /* Desktop Sidebar Minimize (Icon-only Rail) */
+        .academy-sidebar-toggle-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid #cbd5e1;
+            background-color: #f8fafc;
+            color: #475569;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .academy-sidebar-toggle-btn:hover {
+            background-color: var(--academy-navy-soft);
+            color: var(--academy-navy);
+            border-color: var(--academy-navy-border);
+        }
+
+        @media (min-width: 992px) {
+            body.academy-sidebar-mini .academy-sidebar {
+                width: 76px;
+            }
+            body.academy-sidebar-mini .admin-main {
+                margin-left: 76px;
+            }
+            body.academy-sidebar-mini .academy-sidebar-header {
+                justify-content: center;
+                padding: 1rem 0.5rem;
+            }
+            body.academy-sidebar-mini .academy-sidebar-header > div,
+            body.academy-sidebar-mini .sidebar-section-label,
+            body.academy-sidebar-mini .academy-nav-link span span,
+            body.academy-sidebar-mini .academy-nav-link > i.bi-chevron-down,
+            body.academy-sidebar-mini .academy-nav-link .badge,
+            body.academy-sidebar-mini .academy-submenu,
+            body.academy-sidebar-mini .academy-sidebar-scroll .collapse,
+            body.academy-sidebar-mini .academy-sidebar-footer .btn span {
+                display: none !important;
+            }
+            body.academy-sidebar-mini .academy-sidebar-scroll {
+                padding: 0.75rem 0;
+            }
+            body.academy-sidebar-mini .academy-nav-link {
+                width: 44px;
+                height: 44px;
+                padding: 0;
+                margin: 0.2rem auto;
+                justify-content: center;
+                border-radius: 10px;
+            }
+            body.academy-sidebar-mini .academy-nav-left {
+                gap: 0;
+                justify-content: center;
+            }
+            body.academy-sidebar-mini .academy-nav-left i {
+                width: auto;
+                font-size: 1.15rem;
+                margin: 0;
+            }
+            body.academy-sidebar-mini .academy-sidebar-footer {
+                padding: 0.75rem 0.5rem;
+                align-items: center;
+            }
+            body.academy-sidebar-mini .academy-sidebar-footer .btn {
+                width: 44px !important;
+                height: 44px;
+                padding: 0;
+                justify-content: center;
+            }
+            body.academy-sidebar-mini .academy-sidebar-toggle-btn i {
+                transform: rotate(180deg);
+            }
+        }
+
+        /* Scroll-to-top button (seperti RA) */
+        .scroll-to-top {
+            position: fixed;
+            right: 1.25rem;
+            bottom: 1.25rem;
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background-color: var(--academy-navy);
+            color: #ffffff;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            z-index: 1030;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            transition: background-color 0.15s ease;
+        }
+        .scroll-to-top:hover {
+            background-color: var(--academy-navy-deep);
+            color: #ffffff;
+        }
+        .scroll-to-top.show {
+            display: inline-flex;
+        }
+
         .sidebar-backdrop {
             display: none;
             position: fixed;
@@ -363,10 +469,14 @@
 
         @media (max-width: 991.98px) {
             .academy-sidebar {
+                width: min(82vw, 280px);
                 transform: translateX(-100%);
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
             }
             .academy-sidebar.open {
                 transform: translateX(0);
+                box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
             }
             .sidebar-backdrop.show {
                 display: block;
@@ -374,19 +484,145 @@
             .admin-main {
                 margin-left: 0;
             }
-            .academy-topbar, .admin-content, .admin-footer {
-                padding-left: 1rem;
-                padding-right: 1rem;
+            .academy-topbar {
+                padding: 0.65rem 0.875rem;
+            }
+            .academy-topbar .btn.d-lg-none {
+                min-width: 42px;
+                min-height: 42px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
             }
             .admin-content {
-                padding-top: 1.25rem;
-                padding-bottom: 1.25rem;
+                padding: 1rem 0.875rem 1.75rem;
             }
+            .academy-nav-link {
+                min-height: 46px;
+                padding: 0.65rem 0.85rem;
+            }
+            .academy-submenu-link {
+                min-height: 40px;
+                padding: 0.5rem 0.75rem;
+            }
+            .admin-content .table-responsive {
+                -webkit-overflow-scrolling: touch;
+            }
+            .admin-content .table th,
+            .admin-content .table td {
+                white-space: nowrap;
+                padding: 0.65rem 0.75rem;
+            }
+            .admin-content .table {
+                font-size: 0.84rem;
+            }
+            .admin-content .form-control,
+            .admin-content .form-select {
+                min-height: 42px;
+                font-size: 16px;
+            }
+            .admin-content .form-control-sm,
+            .admin-content .form-select-sm {
+                min-height: 38px;
+                font-size: 14px;
+            }
+            .admin-content .pagination {
+                flex-wrap: wrap;
+                gap: 0.25rem;
+            }
+            .modal-dialog {
+                margin: 0.65rem;
+            }
+            .modal-header,
+            .modal-body,
+            .modal-footer {
+                padding: 0.9rem 1rem;
+            }
+            .admin-footer {
+                padding: 0.9rem 1rem;
+                text-align: center;
+                justify-content: center !important;
+            }
+            .scroll-to-top {
+                right: 1rem;
+                bottom: 1rem;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .admin-content > .d-flex.flex-wrap.justify-content-between {
+                flex-direction: column;
+                align-items: stretch !important;
+            }
+            .admin-content > .d-flex.flex-wrap.justify-content-between > .btn,
+            .admin-content > .d-flex.flex-wrap.justify-content-between > a.btn {
+                width: 100%;
+                justify-content: center;
+                min-height: 42px;
+            }
+            .admin-content .academy-card.p-4 {
+                padding: 1rem !important;
+            }
+        }
+        /* Modern Custom Select & Dropdown Menus */
+        select.form-select,
+        select.form-control {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-color: #ffffff;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 15px 15px;
+            padding-right: 2.35rem !important;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.55rem;
+            color: var(--text-dark);
+            font-weight: 500;
+            cursor: pointer;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+        select.form-select:hover,
+        select.form-control:hover {
+            border-color: var(--academy-navy);
+            background-color: #f8fbfe;
+        }
+        select.form-select:focus,
+        select.form-control:focus {
+            border-color: var(--academy-navy);
+            box-shadow: 0 0 0 3px rgba(15, 59, 92, 0.14);
+            outline: none;
+        }
+        .dropdown-menu {
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 10px !important;
+            padding: 0.4rem !important;
+            box-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.14) !important;
+            background-color: #ffffff;
+        }
+        .dropdown-item {
+            border-radius: 7px;
+            padding: 0.5rem 0.8rem;
+            font-size: 0.86rem;
+            font-weight: 500;
+            color: var(--text-body);
+            transition: background-color 0.12s ease, color 0.12s ease;
+        }
+        .dropdown-item:hover,
+        .dropdown-item:focus {
+            background-color: var(--academy-navy-soft);
+            color: var(--academy-navy-deep);
+        }
+        .dropdown-item.active,
+        .dropdown-item:active {
+            background-color: var(--academy-navy);
+            color: #ffffff;
         }
     </style>
     @stack('css')
 </head>
-<body>
+<body id="page-top">
     <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
     <div class="admin-shell">
@@ -494,6 +730,11 @@
                     <i class="bi-arrow-left-right" aria-hidden="true"></i>
                     <span>Pilih Jenjang (RA/TAUD)</span>
                 </a>
+                <div class="text-center d-none d-lg-block pt-1">
+                    <button type="button" class="academy-sidebar-toggle-btn" id="btnMiniAcademySidebar" aria-label="Ciutkan atau perluas sidebar" title="Ciutkan / Perluas Menu">
+                        <i class="bi-chevron-left" aria-hidden="true"></i>
+                    </button>
+                </div>
             </div>
         </aside>
 
@@ -581,12 +822,19 @@
         </div>
     </div>
 
+    <a class="scroll-to-top" href="#page-top" id="btnScrollTop" aria-label="Kembali ke atas" title="Kembali ke atas">
+        <i class="bi-chevron-up fs-5" aria-hidden="true"></i>
+    </a>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ asset('js/modern-select.js') }}" defer></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             var sidebar = document.getElementById('academySidebar');
             var backdrop = document.getElementById('sidebarBackdrop');
             var toggleBtn = document.getElementById('btnToggleSidebar');
+            var miniBtn = document.getElementById('btnMiniAcademySidebar');
+            var topBtn = document.getElementById('btnScrollTop');
 
             function setSidebar(open) {
                 if (!sidebar || !backdrop || !toggleBtn) return;
@@ -611,6 +859,46 @@
                     if (toggleBtn) toggleBtn.focus();
                 }
             });
+
+            // Auto tooltip labels for minimized sidebar icons
+            document.querySelectorAll('.academy-nav-link').forEach(function (el) {
+                var span = el.querySelector('.academy-nav-left span');
+                if (span && !el.getAttribute('title')) {
+                    el.setAttribute('title', span.textContent.trim());
+                }
+            });
+
+            if (localStorage.getItem('academy_sidebar_mini') === '1' && window.innerWidth >= 992) {
+                document.body.classList.add('academy-sidebar-mini');
+            }
+
+            if (miniBtn) {
+                miniBtn.addEventListener('click', function () {
+                    var isMini = document.body.classList.toggle('academy-sidebar-mini');
+                    localStorage.setItem('academy_sidebar_mini', isMini ? '1' : '0');
+                });
+            }
+
+            // Expand sidebar when clicking a parent collapse button in mini mode
+            document.querySelectorAll('.academy-nav-link[data-bs-toggle="collapse"]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    if (window.innerWidth >= 992 && document.body.classList.contains('academy-sidebar-mini')) {
+                        document.body.classList.remove('academy-sidebar-mini');
+                        localStorage.setItem('academy_sidebar_mini', '0');
+                    }
+                });
+            });
+
+            // Scroll to top visibility
+            if (topBtn) {
+                window.addEventListener('scroll', function () {
+                    topBtn.classList.toggle('show', window.scrollY > 200);
+                }, { passive: true });
+                topBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            }
         });
     </script>
     @stack('scripts')

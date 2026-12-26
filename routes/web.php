@@ -206,6 +206,7 @@ Route::middleware('auth')->group(function () {
     })->name('admin.portal');
 
     Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard');
+    Route::post('master/tahun-ajaran/{tahun_ajaran}/activate', [TahunAjaranController::class, 'activate'])->name('tahun-ajaran.activate');
     Route::resource('master/tahun-ajaran', TahunAjaranController::class)->names('tahun-ajaran');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::resource('master/kelas', KelasController::class)->names('kelas')->parameters(['kelas' => 'kelas']);
