@@ -650,7 +650,7 @@
                 <div class="col-lg-7 text-center text-lg-start">
                     <div class="hero-badge-pill mb-3">
                         <i class="bi-stars text-success fs-6"></i>
-                        <span>Penerimaan Santri Baru TAUD Al Futuh 2026/2027 Dibuka</span>
+                        <span>Penerimaan Santri Baru TAUD Al Futuh 2027/2028 Dibuka</span>
                     </div>
 
                     <h1 class="hero-title">
@@ -1066,7 +1066,7 @@
         <div class="container px-4">
             <div class="text-center mb-5">
                 <span class="badge bg-success text-white px-3 py-2 rounded-pill fw-bold mb-3">
-                    <i class="bi-pencil-square me-1"></i> Pendaftaran Online 2026/2027
+                    <i class="bi-pencil-square me-1"></i> Pendaftaran Online 2027/2028
                 </span>
                 <h2 class="display-5 fw-bold text-white mb-2">Formulir PPDB Online TAUD Al Futuh</h2>
                 <p class="text-white-50 mx-auto fs-6" style="max-width: 620px;">Silakan lengkapi formulir di bawah ini dengan data yang valid untuk pendaftaran santri baru TAUD Al Futuh.</p>
