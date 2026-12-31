@@ -99,32 +99,32 @@
             <form method="GET" action="{{ route('ppdb.index') }}">
                 <div class="row align-items-end">
                     <div class="col-md-5 col-sm-12 mb-2 mb-md-0">
-                        <label class="small font-weight-bold text-gray-700 mb-1">Cari Pendaftar</label>
-                        <div class="input-group input-group-sm">
+                        <label for="ppdb_search" class="small font-weight-bold text-gray-700 mb-1">Cari Pendaftar</label>
+                        <div class="input-group">
                             <div class="input-group-prepend">
                                 <span class="input-group-text"><i class="fas fa-search"></i></span>
                             </div>
-                            <input type="text" name="search" class="form-control"
+                            <input type="text" id="ppdb_search" name="search" class="form-control"
                                 placeholder="Nama / No. pendaftaran / Email..."
                                 value="{{ request('search') }}">
                         </div>
                     </div>
                     <div class="col-md-3 col-sm-6 mb-2 mb-md-0">
-                        <label class="small font-weight-bold text-gray-700 mb-1">Status</label>
-                        <select name="status" class="form-control form-control-sm">
-                            <option value="">— Semua Status —</option>
-                            <option value="Pending"  {{ request('status') == 'Pending'  ? 'selected' : '' }}>⏳ Pending</option>
-                            <option value="Diterima" {{ request('status') == 'Diterima' ? 'selected' : '' }}>✅ Diterima</option>
-                            <option value="Ditolak"  {{ request('status') == 'Ditolak'  ? 'selected' : '' }}>❌ Ditolak</option>
+                        <label for="ppdb_status" class="small font-weight-bold text-gray-700 mb-1">Status</label>
+                        <select id="ppdb_status" name="status" class="form-control">
+                            <option value="">-- Semua Status --</option>
+                            <option value="Pending"  {{ request('status') == 'Pending'  ? 'selected' : '' }}>Pending</option>
+                            <option value="Diterima" {{ request('status') == 'Diterima' ? 'selected' : '' }}>Diterima</option>
+                            <option value="Ditolak"  {{ request('status') == 'Ditolak'  ? 'selected' : '' }}>Ditolak</option>
                         </select>
                     </div>
-                    <div class="col-md-4 col-sm-6 mb-2 mb-md-0 d-flex align-items-end" style="gap: 6px;">
-                        <button type="submit" class="btn btn-sm btn-primary">
-                            <i class="fas fa-filter mr-1"></i> Terapkan Filter
+                    <div class="col-md-4 col-sm-6 d-flex align-items-center" style="gap: 8px;">
+                        <button type="submit" class="btn btn-primary font-weight-bold px-4 shadow-sm">
+                            <i class="fas fa-filter mr-1"></i> Filter
                         </button>
                         @if(request()->hasAny(['search', 'status']))
-                            <a href="{{ route('ppdb.index') }}" class="btn btn-sm btn-outline-secondary">
-                                <i class="fas fa-times mr-1"></i> Reset
+                            <a href="{{ route('ppdb.index') }}" class="btn btn-outline-secondary px-3">
+                                <i class="fas fa-undo mr-1"></i> Reset
                             </a>
                         @endif
                     </div>
@@ -143,7 +143,7 @@
                             <th class="align-middle">Calon Siswa</th>
                             <th class="align-middle">Orang Tua</th>
                             <th class="text-center align-middle" style="width: 100px;">Status</th>
-                            <th class="text-center align-middle" style="width: 100px;">Aksi</th>
+                            <th class="text-center align-middle" style="width: 170px;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -232,12 +232,25 @@
 
                             {{-- Aksi --}}
                             <td class="text-center align-middle">
-                                <a href="{{ route('ppdb.show', $item->id) }}"
-                                    class="btn btn-sm btn-outline-primary px-3 font-weight-bold shadow-sm"
-                                    style="border-radius: 6px;"
-                                    title="Lihat Detail Pendaftar">
-                                    <i class="fas fa-eye mr-1"></i> Detail
-                                </a>
+                                <div class="d-inline-flex align-items-center" style="gap: 6px;">
+                                    <a href="{{ route('ppdb.show', $item->id) }}"
+                                        class="btn btn-sm btn-outline-primary px-3 font-weight-bold shadow-sm"
+                                        style="border-radius: 6px;"
+                                        title="Lihat Detail Pendaftar">
+                                        <i class="fas fa-eye mr-1"></i> Detail
+                                    </a>
+                                    <form action="{{ route('ppdb.destroy', $item->id) }}" method="POST" class="d-inline"
+                                        onsubmit="return confirm('Yakin ingin menghapus data pendaftar {{ addslashes($item->nama_lengkap) }}?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger font-weight-bold shadow-sm"
+                                            style="border-radius: 6px;"
+                                            title="Hapus Pendaftar"
+                                            aria-label="Hapus {{ $item->nama_lengkap }}">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                         @empty

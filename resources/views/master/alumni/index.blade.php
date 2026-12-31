@@ -8,24 +8,35 @@
         <h1 class="h3 mb-0 text-gray-800">Data Alumni RA Al Futuh</h1>
     </div>
 
-    <div class="card shadow mb-4">
-        <div class="card-body">
-            <form action="{{ route('master.alumni.index') }}" method="GET" class="form-inline">
-                <label class="mr-2 font-weight-bold text-gray-700">Tahun Kelulusan:</label>
-                <select name="tahun_lulus" class="form-control mr-2">
-                    <option value="">-- Semua Angkatan --</option>
-                    @foreach($daftarTahunLulus as $tahun)
-                        <option value="{{ $tahun }}" {{ $tahunLulusFilter == $tahun ? 'selected' : '' }}>
-                            Tahun Kelulusan {{ $tahun }}
-                        </option>
-                    @endforeach
-                </select>
-                <button type="submit" class="btn btn-primary btn-sm px-3 mr-2">
-                    <i class="fas fa-filter"></i> Filter
-                </button>
-                @if($tahunLulusFilter)
-                    <a href="{{ route('master.alumni.index') }}" class="btn btn-secondary btn-sm">Reset</a>
-                @endif
+    <div class="card shadow mb-4 border-left-primary">
+        <div class="card-header py-3 bg-white">
+            <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-filter mr-1"></i> Filter Angkatan Alumni</h6>
+        </div>
+        <div class="card-body py-3">
+            <form action="{{ route('master.alumni.index') }}" method="GET">
+                <div class="row align-items-end">
+                    <div class="col-md-5 col-lg-4 mb-2 mb-md-0">
+                        <label for="tahun_lulus" class="small font-weight-bold text-gray-700 mb-1">Tahun Kelulusan</label>
+                        <select name="tahun_lulus" id="tahun_lulus" class="form-control">
+                            <option value="">-- Semua Angkatan --</option>
+                            @foreach($daftarTahunLulus as $tahun)
+                                <option value="{{ $tahun }}" {{ $tahunLulusFilter == $tahun ? 'selected' : '' }}>
+                                    Tahun Kelulusan {{ $tahun }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-7 col-lg-8 d-flex align-items-center" style="gap: 8px;">
+                        <button type="submit" class="btn btn-primary px-4 font-weight-bold shadow-sm">
+                            <i class="fas fa-filter mr-1"></i> Filter
+                        </button>
+                        @if($tahunLulusFilter)
+                            <a href="{{ route('master.alumni.index') }}" class="btn btn-outline-secondary px-3">
+                                <i class="fas fa-undo mr-1"></i> Reset
+                            </a>
+                        @endif
+                    </div>
+                </div>
             </form>
         </div>
     </div>

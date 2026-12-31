@@ -19,22 +19,35 @@
         </div>
     @endif
 
-    <div class="card shadow mb-4">
-        <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Filter Kelas</h6>
+    <div class="card shadow mb-4 border-left-primary">
+        <div class="card-header py-3 bg-white">
+            <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-filter mr-1"></i> Filter Kelas</h6>
         </div>
-        <div class="card-body">
-            <form action="{{ route('master.akademik.index') }}" method="GET" class="form-inline">
-                <label class="mr-2">Pilih Kelas:</label>
-                <select name="kelas_id" class="form-control mr-2" required>
-                    <option value="">-- Pilih Kelas --</option>
-                    @foreach($kelasList as $kelas)
-                        <option value="{{ $kelas->id }}" {{ $kelasId == $kelas->id ? 'selected' : '' }}>
-                            {{ $kelas->nama_kelas }}
-                        </option>
-                    @endforeach
-                </select>
-                <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Tampilkan Siswa</button>
+        <div class="card-body py-3">
+            <form action="{{ route('master.akademik.index') }}" method="GET">
+                <div class="row align-items-end">
+                    <div class="col-md-5 col-lg-4 mb-2 mb-md-0">
+                        <label for="kelas_id_akademik" class="small font-weight-bold text-gray-700 mb-1">Pilih Kelas</label>
+                        <select name="kelas_id" id="kelas_id_akademik" class="form-control" required>
+                            <option value="">-- Pilih Kelas --</option>
+                            @foreach($kelasList as $kelas)
+                                <option value="{{ $kelas->id }}" {{ $kelasId == $kelas->id ? 'selected' : '' }}>
+                                    {{ $kelas->nama_kelas }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-7 col-lg-8 d-flex align-items-center" style="gap: 8px;">
+                        <button type="submit" class="btn btn-primary px-4 font-weight-bold shadow-sm">
+                            <i class="fas fa-search mr-1"></i> Tampilkan Siswa
+                        </button>
+                        @if($kelasId)
+                            <a href="{{ route('master.akademik.index') }}" class="btn btn-outline-secondary px-3">
+                                <i class="fas fa-undo mr-1"></i> Reset
+                            </a>
+                        @endif
+                    </div>
+                </div>
             </form>
         </div>
     </div>

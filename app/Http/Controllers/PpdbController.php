@@ -237,4 +237,30 @@ class PpdbController extends Controller
         $pendaftaran->update(['status' => 'Ditolak']);
         return back()->with('success', 'Pendaftaran siswa telah ditolak.');
     }
+
+    public function destroy($id)
+    {
+        $pendaftaran = PpdbPendaftaran::findOrFail($id);
+
+        // Hapus berkas fisik di folder PPDB hanya jika belum diterima (agar dokumen siswa aktif tetap aman)
+        if ($pendaftaran->status !== 'Diterima') {
+            foreach (['file_foto', 'file_akta', 'file_kk'] as $field) {
+                $namaFile = $pendaftaran->$field;
+                if (!$namaFile) {
+                    continue;
+                }
+                if (Storage::disk('public')->exists('uploads/ppdb/' . $namaFile)) {
+                    Storage::disk('public')->delete('uploads/ppdb/' . $namaFile);
+                }
+                $publicPath = public_path('uploads/ppdb/' . $namaFile);
+                if (File::exists($publicPath)) {
+                    File::delete($publicPath);
+                }
+            }
+        }
+
+        $pendaftaran->delete();
+
+        return redirect()->route('ppdb.index')->with('success', 'Data pendaftar PPDB berhasil dihapus.');
+    }
 }

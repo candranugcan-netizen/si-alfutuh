@@ -223,6 +223,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/ppdb/{id}', [PpdbController::class, 'show'])->name('ppdb.show');
     Route::post('/ppdb/terima/{id}', [PpdbController::class, 'terima'])->name('ppdb.terima');
     Route::post('/ppdb/tolak/{id}', [PpdbController::class, 'tolak'])->name('ppdb.tolak');
+    Route::delete('/ppdb/{id}', [PpdbController::class, 'destroy'])->name('ppdb.destroy');
 
     Route::get('/admin/parenting', [MateriParentingController::class, 'indexAdmin'])->name('admin.parenting.index');
     Route::post('/admin/parenting/store', [MateriParentingController::class, 'store'])->name('admin.parenting.store');

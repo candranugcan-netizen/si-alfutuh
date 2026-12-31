@@ -27,42 +27,46 @@
         <div class="card-header py-3 bg-white">
             <h6 class="m-0 font-weight-bold text-success"><i class="fas fa-filter mr-1"></i> Filter Kelas & Periode Rapor</h6>
         </div>
-        <div class="card-body">
-            <form action="{{ route('erapor.index') }}" method="GET" class="form-inline">
-                <div class="form-group mr-3 mb-2">
-                    <label class="mr-2 font-weight-bold">Kelas:</label>
-                    <select name="kelas_id" class="form-control" required>
-                        <option value="">-- Pilih Kelas --</option>
-                        @foreach($kelasList as $kelas)
-                            <option value="{{ $kelas->id }}" {{ $kelasId == $kelas->id ? 'selected' : '' }}>
-                                {{ $kelas->nama_kelas }} ({{ $kelas->kelompok ?? 'Kelompok' }})
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
+        <div class="card-body py-3">
+            <form action="{{ route('erapor.index') }}" method="GET">
+                <div class="row align-items-end">
+                    <div class="col-md-4 mb-2 mb-md-0">
+                        <label for="erapor_kelas_id" class="small font-weight-bold text-gray-700 mb-1">Kelas</label>
+                        <select name="kelas_id" id="erapor_kelas_id" class="form-control" required>
+                            <option value="">-- Pilih Kelas --</option>
+                            @foreach($kelasList as $kelas)
+                                <option value="{{ $kelas->id }}" {{ $kelasId == $kelas->id ? 'selected' : '' }}>
+                                    {{ $kelas->nama_kelas }} ({{ $kelas->kelompok ?? 'Kelompok' }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
 
-                <div class="form-group mr-3 mb-2">
-                    <label class="mr-2 font-weight-bold">Tahun Ajaran:</label>
-                    <select name="tahun_ajaran_id" class="form-control" required>
-                        @foreach($tahunAjaranList as $ta)
-                            <option value="{{ $ta->id }}" {{ $tahunAjaranId == $ta->id ? 'selected' : '' }}>
-                                {{ $ta->nama }} {{ $ta->is_active ? '(Aktif)' : '' }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
+                    <div class="col-md-3 mb-2 mb-md-0">
+                        <label for="erapor_ta_id" class="small font-weight-bold text-gray-700 mb-1">Tahun Ajaran</label>
+                        <select name="tahun_ajaran_id" id="erapor_ta_id" class="form-control" required>
+                            @foreach($tahunAjaranList as $ta)
+                                <option value="{{ $ta->id }}" {{ $tahunAjaranId == $ta->id ? 'selected' : '' }}>
+                                    {{ $ta->nama }} {{ $ta->is_active ? '(Aktif)' : '' }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
 
-                <div class="form-group mr-3 mb-2">
-                    <label class="mr-2 font-weight-bold">Semester:</label>
-                    <select name="semester" class="form-control" required>
-                        <option value="I" {{ $semester == 'I' ? 'selected' : '' }}>Semester I (Ganjil)</option>
-                        <option value="II" {{ $semester == 'II' ? 'selected' : '' }}>Semester II (Genap)</option>
-                    </select>
-                </div>
+                    <div class="col-md-3 mb-2 mb-md-0">
+                        <label for="erapor_semester" class="small font-weight-bold text-gray-700 mb-1">Semester</label>
+                        <select name="semester" id="erapor_semester" class="form-control" required>
+                            <option value="I" {{ $semester == 'I' ? 'selected' : '' }}>Semester I (Ganjil)</option>
+                            <option value="II" {{ $semester == 'II' ? 'selected' : '' }}>Semester II (Genap)</option>
+                        </select>
+                    </div>
 
-                <button type="submit" class="btn btn-success mb-2 px-3">
-                    <i class="fas fa-search mr-1"></i> Tampilkan
-                </button>
+                    <div class="col-md-2 d-flex align-items-center" style="gap: 6px;">
+                        <button type="submit" class="btn btn-success btn-block font-weight-bold shadow-sm">
+                            <i class="fas fa-search mr-1"></i> Tampilkan
+                        </button>
+                    </div>
+                </div>
             </form>
         </div>
     </div>
