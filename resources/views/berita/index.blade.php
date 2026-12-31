@@ -39,7 +39,7 @@
                             <th class="text-center align-middle" style="width: 120px;">Thumbnail</th>
                             <th class="align-middle">Judul &amp; Ringkasan Berita</th>
                             <th class="text-center align-middle" style="width: 110px;">Status</th>
-                            <th class="text-center align-middle" style="width: 110px;">Aksi</th>
+                            <th class="text-center align-middle" style="width: 170px;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -63,8 +63,8 @@
                             </td>
                             <td class="align-middle">
                                 <div class="font-weight-bold text-gray-900 mb-1">{{ $item->judul }}</div>
-                                @if(!empty($item->isi))
-                                    <div class="small text-muted mb-1">{{ Str::limit(strip_tags($item->isi), 90) }}</div>
+                                @if(!empty($item->konten))
+                                    <div class="small text-muted mb-1">{{ Str::limit(strip_tags($item->konten), 90) }}</div>
                                 @endif
                                 <small class="text-muted">
                                     <i class="fas fa-calendar-alt mr-1"></i>
@@ -83,14 +83,19 @@
                                 @endif
                             </td>
                             <td class="text-center align-middle">
-                                <form action="{{ route('berita.destroy', $item->id) }}" method="POST" class="d-inline"
-                                      onsubmit="return confirm('Yakin ingin menghapus berita ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger font-weight-bold" title="Hapus Berita">
-                                        <i class="fas fa-trash mr-1"></i> Hapus
-                                    </button>
-                                </form>
+                                <div class="d-inline-flex align-items-center" style="gap: 6px;">
+                                    <a href="{{ route('berita.edit', $item->id) }}" class="btn btn-sm btn-outline-primary font-weight-bold" title="Edit Berita">
+                                        <i class="fas fa-edit mr-1"></i> Edit
+                                    </a>
+                                    <form action="{{ route('berita.destroy', $item->id) }}" method="POST" class="d-inline"
+                                          onsubmit="return confirm('Yakin ingin menghapus berita ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger font-weight-bold" title="Hapus Berita">
+                                            <i class="fas fa-trash mr-1"></i> Hapus
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                         @empty

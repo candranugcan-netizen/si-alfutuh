@@ -9,11 +9,13 @@ use App\Models\OrangTua;
 use App\Models\Kelas;
 use App\Models\TahunAjaran;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
 use Illuminate\Support\Str;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 // --- IMPOR LIBRARY KOMPRESI VERSI 3 ---
 use Intervention\Image\ImageManager;
@@ -27,7 +29,7 @@ class PpdbController extends Controller
     {
         $tahunAktif = TahunAjaran::getActive();
         if ($tahunAktif && array_key_exists('buka_penerimaan', $tahunAktif->getAttributes()) && !$tahunAktif->buka_penerimaan) {
-            return redirect('/#ppdb')->with('error', "Pendaftaran PPDB untuk Tahun Ajaran {$tahunAktif->nama} Semester {$tahunAktif->semester} sedang ditutup.");
+            return redirect(route('ra.home') . '#ppdb')->with('error', "Pendaftaran PPDB RA untuk Tahun Ajaran {$tahunAktif->nama} Semester {$tahunAktif->semester} sedang ditutup.");
         }
 
         $request->validate([
@@ -92,7 +94,42 @@ class PpdbController extends Controller
             'status' => 'Pending'
         ]));
 
-        return redirect('/#ppdb')->with('success', 'Pendaftaran Berhasil! Nomor Pendaftaran Anda: ' . $noPendaftaran);
+        return redirect(route('ra.home') . '#ppdb')
+            ->with('success', 'Pendaftaran PPDB RA Berhasil! Nomor Pendaftaran Anda: ' . $noPendaftaran)
+            ->with('ppdb_receipt', [
+                'jenjang' => 'RA Al Futuh',
+                'no_pendaftaran' => $noPendaftaran,
+                'nama_lengkap' => $request->nama_lengkap,
+                'nama_ortu' => $request->nama_ayah ?: ($request->nama_ibu ?: 'Orang Tua / Wali'),
+                'no_hp' => $request->no_hp_ortu,
+                'status' => 'Pending (Menunggu Verifikasi Admin)',
+                'tanggal' => now()->translatedFormat('d F Y, H:i') . ' WIB',
+            ]);
+    }
+
+    public function cetakBukti($noPendaftaran)
+    {
+        $pendaftaran = PpdbPendaftaran::where('no_pendaftaran', $noPendaftaran)->firstOrFail();
+
+        $logoPath = public_path('img/logo_ra.png');
+        if (!File::exists($logoPath)) {
+            $logoPath = public_path('img/logo.png');
+        }
+        $logoBase64 = File::exists($logoPath)
+            ? 'data:image/png;base64,' . base64_encode(File::get($logoPath))
+            : null;
+
+        $pdf = Pdf::loadView('ppdb.bukti_pdf', [
+            'pendaftaran' => $pendaftaran,
+            'jenjangNama' => 'RA Al Futuh',
+            'sebutanPeserta' => 'Siswa',
+            'accentColor' => '#15803d',
+            'softBg' => '#f0fdf4',
+            'softBorder' => '#bbf7d0',
+            'logoBase64' => $logoBase64,
+        ])->setPaper('a4', 'portrait');
+
+        return $pdf->stream('Bukti_PPDB_RA_' . $pendaftaran->no_pendaftaran . '.pdf');
     }
 
 
@@ -135,10 +172,11 @@ class PpdbController extends Controller
     public function show($id)
     {
         $pendaftaran = PpdbPendaftaran::findOrFail($id);
-        return view('ppdb.show', compact('pendaftaran'));
+        $kelasList = Kelas::orderBy('nama_kelas')->get();
+        return view('ppdb.show', compact('pendaftaran', 'kelasList'));
     }
 
-    public function terima($id)
+    public function terima(Request $request, $id)
     {
         $pendaftaran = PpdbPendaftaran::findOrFail($id);
 
@@ -146,43 +184,84 @@ class PpdbController extends Controller
             return back()->with('error', 'Data ini sudah diproses sebelumnya.');
         }
 
-        // A. CEK & BUAT AKUN USERS (Berdasarkan Email)
-        $user = User::where('email', $pendaftaran->email_ortu)->first();
-        if (!$user) {
-            $user = User::create([
-                'name' => $pendaftaran->nama_ayah, // Ambil nama Ayah sebagai representasi
-                'email' => $pendaftaran->email_ortu,
-                'password' => Hash::make('ortu' . date('Y')), // Password default: ortu2026
-            ]);
+        // Pastikan kelas tujuan tersedia sebelum memproses data & memindahkan berkas
+        $kelasTujuan = $request->filled('kelas_id')
+            ? Kelas::find($request->input('kelas_id'))
+            : Kelas::orderBy('id')->first();
 
-            // Assign Role jika Spatie terpasang
-            $user->assignRole('Orang Tua');
+        if (!$kelasTujuan) {
+            return back()->with('error', 'Gagal menerima pendaftar: belum ada data Kelas di Data Master. Silakan tambahkan minimal satu kelas di menu Data Kelas terlebih dahulu.');
         }
 
-        // B. CEK & BUAT PROFIL ORANG TUA
-        // Menyesuaikan relasi db_ra_alfutuh (Tabel orang_tua)
-        $profilOrtu = OrangTua::where('user_id', $user->id)->first();
-        if (!$profilOrtu) {
-            $profilOrtu = OrangTua::create([
-                'user_id' => $user->id,
-                'nama_wali' => $pendaftaran->nama_ayah,
-                'no_hp' => $pendaftaran->no_hp_ortu,
-            ]);
-        }
+        $tahunAktif = TahunAjaran::getActive();
+        $tahunMasuk = ($tahunAktif && $tahunAktif->tahun_mulai) ? $tahunAktif->tahun_mulai : (int) date('Y');
+        $jenisKelamin = ($pendaftaran->jenis_kelamin == 'Laki-laki') ? 'L' : 'P';
 
-        // C. PINDAHKAN FILE KE FOLDER RESMI DOKUMEN SISWA
-        $berkas = ['file_foto', 'file_akta', 'file_kk'];
-        // Ambil jalur tujuan ke dalam folder storage
+        DB::transaction(function () use ($pendaftaran, $kelasTujuan, $tahunMasuk, $jenisKelamin) {
+            // A. CEK & BUAT AKUN USERS (Berdasarkan Email)
+            $user = User::where('email', $pendaftaran->email_ortu)->first();
+            if (!$user) {
+                $user = User::create([
+                    'name' => $pendaftaran->nama_ayah ?: ($pendaftaran->nama_ibu ?: $pendaftaran->nama_lengkap),
+                    'email' => $pendaftaran->email_ortu,
+                    'password' => Hash::make('ortu' . date('Y')),
+                ]);
+            }
+            if (!$user->hasRole('Orang Tua')) {
+                $user->assignRole('Orang Tua');
+            }
+
+            // B. CEK & BUAT PROFIL ORANG TUA
+            $profilOrtu = OrangTua::where('user_id', $user->id)->first();
+            if (!$profilOrtu) {
+                $profilOrtu = OrangTua::create([
+                    'user_id' => $user->id,
+                    'nama_wali' => $pendaftaran->nama_ayah ?: ($pendaftaran->nama_ibu ?: $pendaftaran->nama_lengkap),
+                    'no_hp' => $pendaftaran->no_hp_ortu,
+                ]);
+            }
+
+            // C. MASUKKAN DATA KE TABEL SISWA
+            Siswa::create([
+                'kelas_id' => $kelasTujuan->id,
+                'orang_tua_id' => $profilOrtu->id,
+                'nominal_spp' => 90000.00,
+                'status_siswa' => 'Aktif',
+                'tahun_masuk' => $tahunMasuk,
+
+                // File Dokumen
+                'foto_anak' => $pendaftaran->file_foto,
+                'akta_kelahiran' => $pendaftaran->file_akta,
+                'kartu_keluarga' => $pendaftaran->file_kk,
+
+                // Data Pribadi Siswa
+                'nis' => null,
+                'nama_siswa' => $pendaftaran->nama_lengkap,
+                'jenis_kelamin' => $jenisKelamin,
+                'tempat_lahir' => $pendaftaran->tempat_lahir,
+                'tanggal_lahir' => $pendaftaran->tanggal_lahir,
+                'agama' => $pendaftaran->agama,
+                'alamat' => $pendaftaran->alamat_lengkap,
+                'nama_ayah' => $pendaftaran->nama_ayah,
+                'nama_ibu' => $pendaftaran->nama_ibu,
+            ]);
+
+            // D. UBAH STATUS PENDAFTAR
+            $pendaftaran->update(['status' => 'Diterima']);
+        });
+
+        // E. PINDAHKAN FILE KE FOLDER RESMI DOKUMEN SISWA (setelah transaksi DB sukses)
         $folderTujuan = Storage::disk('public')->path('dokumen_siswa');
-
         if (!File::exists($folderTujuan)) {
             File::makeDirectory($folderTujuan, 0755, true);
         }
 
-        foreach ($berkas as $item) {
+        foreach (['file_foto', 'file_akta', 'file_kk'] as $item) {
             $namaFile = $pendaftaran->$item;
+            if (!$namaFile) {
+                continue;
+            }
 
-            // Sesuaikan jalur lama dan baru
             $pathLama = Storage::disk('public')->path('uploads/ppdb/' . $namaFile);
             if (!File::exists($pathLama) && File::exists(public_path('uploads/ppdb/' . $namaFile))) {
                 $pathLama = public_path('uploads/ppdb/' . $namaFile);
@@ -194,41 +273,7 @@ class PpdbController extends Controller
             }
         }
 
-        // Konversi Jenis Kelamin ke Enum 'L' atau 'P'
-        $jenisKelamin = ($pendaftaran->jenis_kelamin == 'Laki-laki') ? 'L' : 'P';
-
-        // Ambil Kelas ID pertama sebagai kelas sementara (Karena DB tidak membolehkan Null)
-        $kelasDefault = Kelas::first();
-        $kelasId = $kelasDefault ? $kelasDefault->id : 1;
-
-        $tahunAktif = TahunAjaran::getActive();
-        $tahunMasuk = ($tahunAktif && $tahunAktif->tahun_mulai) ? $tahunAktif->tahun_mulai : (int) date('Y');
-
-        // D. MASUKKAN DATA KE TABEL SISWA (Presisi 100% dengan database)
-        Siswa::create([
-            'kelas_id' => $kelasId,
-            'orang_tua_id' => $profilOrtu->id,
-            'nominal_spp' => 90000.00, // Standar SPP seperti di database
-            'status_siswa' => 'Aktif',
-            'tahun_masuk' => $tahunMasuk,
-
-            // File Dokumen
-            'foto_anak' => $pendaftaran->file_foto,
-            'akta_kelahiran' => $pendaftaran->file_akta,
-            'kartu_keluarga' => $pendaftaran->file_kk,
-
-            // Data Pribadi Siswa
-            'nis' => null, // NIS kosong, diisi Admin nanti
-            'nama_siswa' => $pendaftaran->nama_lengkap,
-            'jenis_kelamin' => $jenisKelamin,
-            'tempat_lahir' => $pendaftaran->tempat_lahir,
-            'tanggal_lahir' => $pendaftaran->tanggal_lahir,
-        ]);
-
-        // E. UBAH STATUS PENDAFTAR
-        $pendaftaran->update(['status' => 'Diterima']);
-
-        return back()->with('success', 'Siswa Diterima! Data otomatis masuk ke tabel Siswa & Orang Tua.');
+        return back()->with('success', 'Siswa Diterima ke kelas ' . $kelasTujuan->nama_kelas . '! Data otomatis masuk ke tabel Siswa & Orang Tua.');
     }
 
     public function tolak($id)

@@ -67,7 +67,9 @@ Route::post('/academy/belajar/{materi}/ujian', [AcademyPublicController::class, 
 Route::post('/academy/belajar/{materi}/ajukan-sertifikat', [AcademyPublicController::class, 'ajukanSertifikat'])->name('academy.sertifikat.ajukan');
 Route::get('/academy/belajar/{materi}/sertifikat', [AcademyPublicController::class, 'cetakSertifikat'])->name('academy.sertifikat');
 Route::post('/taud/ppdb/daftar', [\App\Http\Controllers\Taud\PpdbController::class, 'store'])->name('taud.ppdb.store');
+Route::get('/taud/ppdb/bukti/{noPendaftaran}', [\App\Http\Controllers\Taud\PpdbController::class, 'cetakBukti'])->name('taud.ppdb.bukti');
 Route::post('/ppdb/daftar', [PpdbController::class, 'store'])->name('ppdb.store');
+Route::get('/ppdb/bukti/{noPendaftaran}', [PpdbController::class, 'cetakBukti'])->name('ppdb.bukti');
 Route::get('/kabar-sekolah', [FrontController::class, 'semuaBerita'])->name('berita.semua');
 Route::get('/taud/kabar-sekolah', [FrontController::class, 'semuaBeritaTaud'])->name('taud.berita.semua');
 

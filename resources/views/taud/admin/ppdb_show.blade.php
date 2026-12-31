@@ -91,25 +91,38 @@
                 </p>
 
                 @if($pendaftaran->status === 'Pending')
-                    <form action="{{ route('taud.admin.ppdb.terima', $pendaftaran->id) }}" method="POST" class="mb-2">
+                    <form action="{{ route('taud.admin.ppdb.terima', $pendaftaran->id) }}" method="POST" class="mb-2" id="formTerimaTaud">
                         @csrf
                         <div class="mb-3">
-                            <label class="form-label small fw-bold">Tempatkan ke Kelas / Halaqah</label>
-                            <select name="taud_kelas_id" class="form-select form-select-sm">
+                            <label for="taud_kelas_id" class="form-label small fw-bold">Tempatkan ke Kelas / Halaqah</label>
+                            <select name="taud_kelas_id" id="taud_kelas_id" class="form-select form-select-sm">
                                 <option value="">-- Otomatis Kelas Pertama --</option>
                                 @foreach($kelasList as $k)
                                     <option value="{{ $k->id }}">{{ $k->nama_kelas }}</option>
                                 @endforeach
                             </select>
                         </div>
-                        <button type="submit" class="btn btn-taud-green w-100" onclick="return confirm('Terima santri dan aktifkan akun orang tua?')">
+                        <button type="button"
+                            class="btn btn-taud-green w-100 btn-taud-ppdb-confirm"
+                            data-confirm-type="terima"
+                            data-confirm-title="Terima Santri TAUD?"
+                            data-confirm-message="Calon santri akan masuk ke Data Santri TAUD dan akun login orang tua akan dibuat atau dihubungkan."
+                            data-confirm-detail="{{ $pendaftaran->nama_lengkap }} ({{ $pendaftaran->no_pendaftaran }})"
+                            data-kelas-select="taud_kelas_id"
+                            data-confirm-btn="Ya, Terima Santri">
                             <i class="bi-check-circle me-1"></i> Terima Santri
                         </button>
                     </form>
 
-                    <form action="{{ route('taud.admin.ppdb.tolak', $pendaftaran->id) }}" method="POST">
+                    <form action="{{ route('taud.admin.ppdb.tolak', $pendaftaran->id) }}" method="POST" id="formTolakTaud">
                         @csrf
-                        <button type="submit" class="btn btn-outline-danger btn-sm w-100" onclick="return confirm('Tolak pendaftaran ini?')">
+                        <button type="button"
+                            class="btn btn-outline-danger btn-sm w-100 btn-taud-ppdb-confirm"
+                            data-confirm-type="tolak"
+                            data-confirm-title="Tolak Pendaftaran TAUD?"
+                            data-confirm-message="Status pendaftar ini akan diubah menjadi Ditolak."
+                            data-confirm-detail="{{ $pendaftaran->nama_lengkap }} ({{ $pendaftaran->no_pendaftaran }})"
+                            data-confirm-btn="Ya, Tolak">
                             <i class="bi-x-circle me-1"></i> Tolak Pendaftaran
                         </button>
                     </form>
@@ -121,4 +134,106 @@
             </div>
         </div>
     </div>
+
+    {{-- Modal Konfirmasi PPDB TAUD (Bootstrap 5) --}}
+    <div class="modal fade" id="modalKonfirmasiPpdbTaud" tabindex="-1" aria-labelledby="modalKonfirmasiPpdbTaudTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
+            <div class="modal-content border-0 shadow rounded-4 overflow-hidden">
+                <div class="modal-body text-center px-4 pt-4 pb-3">
+                    <div id="taudConfirmIconWrap" class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                         style="width: 60px; height: 60px; background: #f2f8f4; color: #1b6e42;">
+                        <i id="taudConfirmIcon" class="bi-check-circle fs-3" aria-hidden="true"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2" id="modalKonfirmasiPpdbTaudTitle">Konfirmasi</h5>
+                    <p class="text-muted small mb-0" id="taudConfirmMessage">Apakah Anda yakin ingin melanjutkan?</p>
+                    <div id="taudConfirmDetail" class="small fw-semibold text-dark mt-2 px-3 py-2 rounded-3 d-none" style="background: #f8fafc; border: 1px solid #e2e8f0;"></div>
+                </div>
+                <div class="modal-footer bg-white border-top px-4 py-3 d-flex gap-2">
+                    <button type="button" class="btn btn-light border flex-fill fw-semibold" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-taud-green flex-fill fw-semibold" id="taudConfirmSubmitBtn">Ya, Lanjutkan</button>
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var modalEl = document.getElementById('modalKonfirmasiPpdbTaud');
+        if (!modalEl || typeof bootstrap === 'undefined') return;
+
+        var modal = new bootstrap.Modal(modalEl);
+        var targetForm = null;
+        var iconWrap = document.getElementById('taudConfirmIconWrap');
+        var icon = document.getElementById('taudConfirmIcon');
+        var title = document.getElementById('modalKonfirmasiPpdbTaudTitle');
+        var message = document.getElementById('taudConfirmMessage');
+        var detail = document.getElementById('taudConfirmDetail');
+        var submitBtn = document.getElementById('taudConfirmSubmitBtn');
+
+        var variants = {
+            terima: {
+                bg: '#f2f8f4',
+                color: '#1b6e42',
+                icon: 'bi-check-circle fs-3',
+                btnClass: 'btn btn-taud-green flex-fill fw-semibold'
+            },
+            tolak: {
+                bg: '#fef2f2',
+                color: '#dc2626',
+                icon: 'bi-x-circle fs-3',
+                btnClass: 'btn btn-danger flex-fill fw-semibold'
+            }
+        };
+
+        document.querySelectorAll('.btn-taud-ppdb-confirm').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                targetForm = btn.closest('form');
+                var type = btn.getAttribute('data-confirm-type') || 'terima';
+                var v = variants[type] || variants.terima;
+
+                iconWrap.style.background = v.bg;
+                iconWrap.style.color = v.color;
+                icon.className = v.icon;
+                title.textContent = btn.getAttribute('data-confirm-title') || 'Konfirmasi';
+                message.textContent = btn.getAttribute('data-confirm-message') || '';
+                submitBtn.className = v.btnClass;
+                submitBtn.textContent = btn.getAttribute('data-confirm-btn') || 'Ya, Lanjutkan';
+
+                var detailText = btn.getAttribute('data-confirm-detail') || '';
+                var kelasSelectId = btn.getAttribute('data-kelas-select');
+                if (kelasSelectId) {
+                    var sel = document.getElementById(kelasSelectId);
+                    if (sel && sel.options[sel.selectedIndex]) {
+                        detailText = (detailText ? detailText + ' • ' : '') + 'Kelas: ' + sel.options[sel.selectedIndex].text;
+                    }
+                }
+
+                if (detailText) {
+                    detail.textContent = detailText;
+                    detail.classList.remove('d-none');
+                } else {
+                    detail.textContent = '';
+                    detail.classList.add('d-none');
+                }
+
+                modal.show();
+            });
+        });
+
+        submitBtn.addEventListener('click', function () {
+            if (targetForm) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Memproses...';
+                targetForm.submit();
+            }
+        });
+
+        modalEl.addEventListener('hidden.bs.modal', function () {
+            targetForm = null;
+            submitBtn.disabled = false;
+        });
+    });
+</script>
+@endpush

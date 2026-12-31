@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
 
@@ -34,7 +35,7 @@ class PpdbController extends Controller
         $activeTA = TaudTahunAkademik::getActive();
         if ($activeTA && !$activeTA->buka_penerimaan) {
             return redirect(route('taud.home') . '#ppdb')
-                ->withErrors(['ppdb' => "Pendaftaran PPDB TAUD untuk Tahun Akademik {$activeTA->tahun_ajaran} ({$activeTA->semester}) saat ini sedang ditutup."]);
+                ->with('error', "Pendaftaran PPDB TAUD untuk Tahun Akademik {$activeTA->tahun_ajaran} ({$activeTA->semester}) saat ini sedang ditutup.");
         }
 
         $request->validate([
@@ -94,7 +95,41 @@ class PpdbController extends Controller
         ]));
 
         return redirect(route('taud.home') . '#ppdb')
-            ->with('success', 'Pendaftaran TAUD Berhasil! Nomor Pendaftaran Anda: ' . $noPendaftaran);
+            ->with('success', 'Pendaftaran PPDB TAUD Berhasil! Nomor Pendaftaran Anda: ' . $noPendaftaran)
+            ->with('ppdb_receipt', [
+                'jenjang' => 'TAUD Al Futuh',
+                'no_pendaftaran' => $noPendaftaran,
+                'nama_lengkap' => $request->nama_lengkap,
+                'nama_ortu' => $request->nama_ayah ?: ($request->nama_ibu ?: 'Orang Tua / Wali'),
+                'no_hp' => $request->no_hp_ortu,
+                'status' => 'Pending (Menunggu Verifikasi Admin)',
+                'tanggal' => now()->translatedFormat('d F Y, H:i') . ' WIB',
+            ]);
+    }
+
+    public function cetakBukti($noPendaftaran)
+    {
+        $pendaftaran = TaudPpdbPendaftaran::where('no_pendaftaran', $noPendaftaran)->firstOrFail();
+
+        $logoPath = public_path('img/logo_taud.png');
+        if (!File::exists($logoPath)) {
+            $logoPath = public_path('img/logo.png');
+        }
+        $logoBase64 = File::exists($logoPath)
+            ? 'data:image/png;base64,' . base64_encode(File::get($logoPath))
+            : null;
+
+        $pdf = Pdf::loadView('ppdb.bukti_pdf', [
+            'pendaftaran' => $pendaftaran,
+            'jenjangNama' => 'TAUD Al Futuh',
+            'sebutanPeserta' => 'Santri',
+            'accentColor' => '#c2410c',
+            'softBg' => '#fff7ed',
+            'softBorder' => '#fed7aa',
+            'logoBase64' => $logoBase64,
+        ])->setPaper('a4', 'portrait');
+
+        return $pdf->stream('Bukti_PPDB_TAUD_' . $pendaftaran->no_pendaftaran . '.pdf');
     }
 
     /**

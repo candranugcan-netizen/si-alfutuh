@@ -1074,11 +1074,70 @@
 
             <div class="row justify-content-center">
                 <div class="col-lg-10">
+                    @if(session('error'))
+                        <div class="alert alert-danger bg-white text-danger border-0 shadow-lg p-4 mb-4 rounded-4">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <i class="bi-exclamation-octagon fs-5"></i>
+                                <strong>Pendaftaran Tidak Dapat Diproses</strong>
+                            </div>
+                            <p class="mb-0 small">{{ session('error') }}</p>
+                        </div>
+                    @endif
+
                     @if(session('success'))
-                        <div class="alert alert-success bg-white text-success fw-bold border-0 shadow-lg p-4 mb-4 rounded-4 text-center">
-                            <i class="bi-check-circle display-5 text-success mb-2 d-block"></i>
-                            <h5 class="fw-bold mb-1">Pendaftaran Berhasil Terkirim!</h5>
-                            <p class="mb-0 text-muted small">{{ session('success') }}</p>
+                        @php $receipt = session('ppdb_receipt'); @endphp
+                        <div class="alert alert-success bg-white text-dark border-0 shadow-lg p-4 mb-4 rounded-4" style="border-top: 5px solid #ea580c !important;">
+                            <div class="text-center mb-3">
+                                <i class="bi-check-circle-fill display-5 text-success mb-2 d-block"></i>
+                                <h4 class="fw-bold text-success mb-1">Pendaftaran PPDB TAUD Berhasil Terkirim</h4>
+                                <p class="mb-0 text-muted small">{{ session('success') }}</p>
+                            </div>
+
+                            @if($receipt)
+                                <div class="p-3 rounded-3 mb-3" style="background-color: #fff7ed; border: 1px solid #fed7aa;">
+                                    <div class="row g-2 small">
+                                        <div class="col-sm-6">
+                                            <span class="text-muted d-block">Nomor Pendaftaran</span>
+                                            <strong class="fs-6" style="color: #9a3412;">{{ $receipt['no_pendaftaran'] }}</strong>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <span class="text-muted d-block">Status Pendaftaran</span>
+                                            <span class="badge bg-warning text-dark">{{ $receipt['status'] }}</span>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <span class="text-muted d-block">Jenjang Tujuan</span>
+                                            <strong>{{ $receipt['jenjang'] }}</strong>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <span class="text-muted d-block">Nama Calon Santri</span>
+                                            <strong>{{ $receipt['nama_lengkap'] }}</strong>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <span class="text-muted d-block">Nama Orang Tua / Wali</span>
+                                            <strong>{{ $receipt['nama_ortu'] }}</strong>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <span class="text-muted d-block">Waktu Pendaftaran</span>
+                                            <strong>{{ $receipt['tanggal'] }}</strong>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="small text-muted mb-3">
+                                    <strong class="text-dark">Informasi selanjutnya:</strong> Simpan nomor pendaftaran di atas. Tim panitia PPDB TAUD Al Futuh akan memverifikasi berkas Anda dan menghubungi melalui WhatsApp atau email yang didaftarkan.
+                                </div>
+
+                                <div class="d-flex flex-wrap justify-content-center gap-2">
+                                    <a href="https://wa.me/6285864480331?text={{ urlencode("Assalamu'alaikum Panitia PPDB TAUD Al Futuh. Saya telah mendaftar dengan Nomor: {$receipt['no_pendaftaran']} atas nama {$receipt['nama_lengkap']}. Mohon informasi tahap selanjutnya.") }}"
+                                       target="_blank" rel="noopener noreferrer"
+                                       class="btn btn-success fw-semibold px-4">
+                                        <i class="bi-whatsapp me-1"></i> Konfirmasi via WhatsApp
+                                    </a>
+                                    <a href="{{ route('taud.ppdb.bukti', $receipt['no_pendaftaran']) }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success fw-semibold px-4">
+                                        <i class="bi-file-earmark-pdf me-1"></i> Cetak Bukti PDF
+                                    </a>
+                                </div>
+                            @endif
                         </div>
                     @endif
 

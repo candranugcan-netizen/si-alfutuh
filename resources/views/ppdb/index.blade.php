@@ -239,11 +239,16 @@
                                         title="Lihat Detail Pendaftar">
                                         <i class="fas fa-eye mr-1"></i> Detail
                                     </a>
-                                    <form action="{{ route('ppdb.destroy', $item->id) }}" method="POST" class="d-inline"
-                                        onsubmit="return confirm('Yakin ingin menghapus data pendaftar {{ addslashes($item->nama_lengkap) }}?')">
+                                    <form action="{{ route('ppdb.destroy', $item->id) }}" method="POST" class="d-inline">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger font-weight-bold shadow-sm"
+                                        <button type="button"
+                                            class="btn btn-sm btn-outline-danger font-weight-bold shadow-sm btn-ppdb-confirm"
+                                            data-confirm-type="hapus"
+                                            data-confirm-title="Hapus Pendaftar PPDB"
+                                            data-confirm-message="Data pendaftar akan dihapus secara permanen dari daftar PPDB."
+                                            data-confirm-detail="{{ $item->nama_lengkap }} ({{ $item->no_pendaftaran }})"
+                                            data-confirm-btn="Ya, Hapus"
                                             style="border-radius: 6px;"
                                             title="Hapus Pendaftar"
                                             aria-label="Hapus {{ $item->nama_lengkap }}">
@@ -295,4 +300,6 @@
         @endif
     </div>
 </div>
+
+@include('ppdb._confirm_modal')
 @endsection

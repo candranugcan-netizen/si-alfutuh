@@ -86,32 +86,82 @@
                 {{-- Tombol Aksi --}}
                 <div class="card-footer bg-white border-top pt-3 pb-3">
                     @if($pendaftaran->status == 'Pending')
-                        <div class="d-flex justify-content-around mb-2" style="gap: 8px;">
-                            <form action="{{ route('ppdb.terima', $pendaftaran->id) }}" method="POST" class="flex-fill">
+                        @if($kelasList->isEmpty())
+                            <div class="alert alert-warning small mb-2">
+                                <i class="fas fa-exclamation-triangle mr-1"></i>
+                                Belum ada data <strong>Kelas</strong> di Data Master. Tambahkan minimal 1 kelas sebelum menerima pendaftar.
+                                <div class="mt-2">
+                                    <a href="{{ route('kelas.create') }}" class="btn btn-sm btn-warning font-weight-bold">
+                                        <i class="fas fa-plus mr-1"></i> Tambah Kelas
+                                    </a>
+                                </div>
+                            </div>
+                            <form action="{{ route('ppdb.tolak', $pendaftaran->id) }}" method="POST" class="mb-2">
                                 @csrf
-                                <button type="submit" class="btn btn-success btn-block font-weight-bold"
-                                    onclick="return confirm('Terima pendaftar ini? Data siswa & akun orang tua akan dibuat otomatis.')">
-                                    <i class="fas fa-check-circle mr-1"></i> Terima
-                                </button>
-                            </form>
-                            <form action="{{ route('ppdb.tolak', $pendaftaran->id) }}" method="POST" class="flex-fill">
-                                @csrf
-                                <button type="submit" class="btn btn-warning btn-block font-weight-bold text-dark"
-                                    onclick="return confirm('Yakin menolak pendaftar ini?')">
+                                <button type="button"
+                                    class="btn btn-warning btn-sm btn-block font-weight-bold text-dark btn-ppdb-confirm"
+                                    data-confirm-type="tolak"
+                                    data-confirm-title="Tolak Pendaftaran?"
+                                    data-confirm-message="Status pendaftar akan diubah menjadi Ditolak."
+                                    data-confirm-detail="{{ $pendaftaran->nama_lengkap }} ({{ $pendaftaran->no_pendaftaran }})"
+                                    data-confirm-btn="Ya, Tolak">
                                     <i class="fas fa-times-circle mr-1"></i> Tolak
                                 </button>
                             </form>
-                        </div>
+                        @else
+                            <form action="{{ route('ppdb.terima', $pendaftaran->id) }}" method="POST" class="mb-2">
+                                @csrf
+                                <div class="form-group text-left mb-2">
+                                    <label for="kelas_id" class="small font-weight-bold text-gray-700 mb-1">Kelas Penempatan</label>
+                                    <select name="kelas_id" id="kelas_id" class="form-control form-control-sm" required>
+                                        @foreach($kelasList as $kelas)
+                                            <option value="{{ $kelas->id }}">{{ $kelas->nama_kelas }} ({{ $kelas->kelompok }})</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <button type="button"
+                                    class="btn btn-success btn-block font-weight-bold btn-ppdb-confirm"
+                                    data-confirm-type="terima"
+                                    data-confirm-title="Terima Pendaftar PPDB?"
+                                    data-confirm-message="Data siswa dan akun login orang tua akan dibuat otomatis di sistem."
+                                    data-confirm-detail="{{ $pendaftaran->nama_lengkap }}"
+                                    data-kelas-select="kelas_id"
+                                    data-confirm-btn="Ya, Terima Siswa">
+                                    <i class="fas fa-check-circle mr-1"></i> Terima
+                                </button>
+                            </form>
+                            <form action="{{ route('ppdb.tolak', $pendaftaran->id) }}" method="POST" class="mb-2">
+                                @csrf
+                                <button type="button"
+                                    class="btn btn-warning btn-sm btn-block font-weight-bold text-dark btn-ppdb-confirm"
+                                    data-confirm-type="tolak"
+                                    data-confirm-title="Tolak Pendaftaran?"
+                                    data-confirm-message="Status pendaftar akan diubah menjadi Ditolak."
+                                    data-confirm-detail="{{ $pendaftaran->nama_lengkap }} ({{ $pendaftaran->no_pendaftaran }})"
+                                    data-confirm-btn="Ya, Tolak">
+                                    <i class="fas fa-times-circle mr-1"></i> Tolak
+                                </button>
+                            </form>
+                        @endif
                     @else
                         <div class="text-center text-muted small mb-2">
                             <i class="fas fa-info-circle mr-1"></i> Pendaftaran ini sudah diproses.
                         </div>
                     @endif
-                    <form action="{{ route('ppdb.destroy', $pendaftaran->id) }}" method="POST"
-                        onsubmit="return confirm('Yakin ingin menghapus data pendaftar {{ addslashes($pendaftaran->nama_lengkap) }}?')">
+                    <a href="{{ route('ppdb.bukti', $pendaftaran->no_pendaftaran) }}" target="_blank" rel="noopener noreferrer"
+                        class="btn btn-outline-success btn-sm btn-block font-weight-bold mb-2">
+                        <i class="fas fa-file-pdf mr-1"></i> Cetak Bukti PDF
+                    </a>
+                    <form action="{{ route('ppdb.destroy', $pendaftaran->id) }}" method="POST">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn btn-outline-danger btn-sm btn-block font-weight-bold">
+                        <button type="button"
+                            class="btn btn-outline-danger btn-sm btn-block font-weight-bold btn-ppdb-confirm"
+                            data-confirm-type="hapus"
+                            data-confirm-title="Hapus Data Pendaftar?"
+                            data-confirm-message="Data pendaftar akan dihapus secara permanen dari daftar PPDB."
+                            data-confirm-detail="{{ $pendaftaran->nama_lengkap }} ({{ $pendaftaran->no_pendaftaran }})"
+                            data-confirm-btn="Ya, Hapus">
                             <i class="fas fa-trash mr-1"></i> Hapus Data Pendaftar
                         </button>
                     </form>
@@ -409,4 +459,6 @@
         </div>
     </div>
 </div>
+
+@include('ppdb._confirm_modal')
 @endsection
