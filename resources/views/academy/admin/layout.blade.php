@@ -827,7 +827,7 @@
     </a>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{{ asset('js/modern-select.js') }}" defer></script>
+    <script src="{{ asset('js/modern-select.js') }}?v=2" defer></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             var sidebar = document.getElementById('academySidebar');

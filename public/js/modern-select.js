@@ -207,7 +207,7 @@
                 selectedBtn.scrollIntoView({ block: 'nearest' });
             }
 
-            if (searchWrap.style.display === 'block') {
+            if (searchWrap.style.display === 'block' && window.innerWidth >= 992) {
                 setTimeout(function () { searchInput.focus(); }, 20);
             }
         }
@@ -312,7 +312,18 @@
             });
         }
 
-        var instance = { open: open, close: close, update: updateTrigger };
+        var instance = {
+            open: open,
+            close: close,
+            update: updateTrigger,
+            reposition: positionMenu,
+            isSearchFocused: function () {
+                return document.activeElement === searchInput;
+            },
+            hasFocusInside: function () {
+                return menu.contains(document.activeElement) || document.activeElement === trigger;
+            }
+        };
         updateTrigger();
 
         // Watch for programmatic option updates / disabled changes
@@ -335,9 +346,31 @@
         closeActive();
     });
 
-    window.addEventListener('resize', closeActive);
+    var lastWindowWidth = window.innerWidth || document.documentElement.clientWidth;
+
+    window.addEventListener('resize', function () {
+        if (!activeInstance) {
+            lastWindowWidth = window.innerWidth || document.documentElement.clientWidth;
+            return;
+        }
+        var currentWidth = window.innerWidth || document.documentElement.clientWidth;
+        // On mobile, opening the virtual keyboard changes viewport height (not width).
+        // Reposition instead of closing so the user can keep interacting with the dropdown.
+        if (Math.abs(currentWidth - lastWindowWidth) < 20 || activeInstance.isSearchFocused()) {
+            activeInstance.reposition();
+            return;
+        }
+        lastWindowWidth = currentWidth;
+        closeActive();
+    });
+
     window.addEventListener('scroll', function (e) {
-        if (activeInstance && e.target && e.target.closest && e.target.closest('.ms-menu')) {
+        if (!activeInstance) return;
+        if (e.target && e.target.closest && e.target.closest('.ms-menu')) {
+            return;
+        }
+        if (activeInstance.isSearchFocused() || window.innerWidth < 992) {
+            activeInstance.reposition();
             return;
         }
         closeActive();

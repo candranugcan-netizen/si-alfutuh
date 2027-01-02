@@ -999,7 +999,7 @@
             }
         }
     </script>
-    <script src="{{ asset('js/modern-select.js') }}" defer></script>
+    <script src="{{ asset('js/modern-select.js') }}?v=2" defer></script>
     <script>
         if (typeof $ !== 'undefined') {
             $(document).ajaxError(function(event, jqXHR, ajaxSettings, thrownError) {
