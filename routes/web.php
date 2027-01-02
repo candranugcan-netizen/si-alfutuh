@@ -26,6 +26,8 @@ use App\Http\Controllers\RuanganController;
 use App\Http\Controllers\PeminjamanBarangController;
 use App\Http\Controllers\KeuanganKomiteController;
 use App\Http\Controllers\EraporController;
+use App\Http\Controllers\SuratMasukController;
+use App\Http\Controllers\SuratKeluarController;
 use App\Http\Controllers\AcademyAdminController;
 use App\Http\Controllers\AcademyPublicController;
 use App\Http\Controllers\TaudAdminController;
@@ -301,6 +303,15 @@ Route::middleware('auth')->group(function () {
         Route::delete('/akademik/aisma/{id}', [AkademikController::class, 'destroyAisma'])->name('akademik.destroy-aisma');
         Route::delete('/akademik/kenangan/{id}', [AkademikController::class, 'destroyKenangan'])->name('akademik.destroy-kenangan');
     });
+
+    // Rute Persuratan RA (Register Surat Masuk & Generate/Register Surat Keluar)
+    Route::resource('surat-masuk', SuratMasukController::class)
+        ->only(['index', 'store', 'update', 'destroy'])
+        ->parameters(['surat-masuk' => 'suratMasuk']);
+    Route::get('surat-keluar/{suratKeluar}/cetak', [SuratKeluarController::class, 'cetakPdf'])->name('surat-keluar.cetak');
+    Route::resource('surat-keluar', SuratKeluarController::class)
+        ->except(['show'])
+        ->parameters(['surat-keluar' => 'suratKeluar']);
 
     // Rute e-Rapor & Laporan Perkembangan Siap Cetak
     Route::prefix('erapor')->name('erapor.')->group(function () {

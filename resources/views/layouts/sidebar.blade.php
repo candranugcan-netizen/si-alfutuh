@@ -152,6 +152,22 @@
         </div>
     </li>
 
+    <li class="nav-item {{ request()->routeIs('surat-masuk.*', 'surat-keluar.*') ? 'active' : '' }}">
+        <a class="nav-link {{ request()->routeIs('surat-masuk.*', 'surat-keluar.*') ? '' : 'collapsed' }}"
+           href="#" data-toggle="collapse" data-target="#collapsePersuratan"
+           aria-expanded="{{ request()->routeIs('surat-masuk.*', 'surat-keluar.*') ? 'true' : 'false' }}"
+           aria-controls="collapsePersuratan">
+            <i class="fas fa-fw fa-envelope-open-text" aria-hidden="true"></i>
+            <span>Persuratan</span>
+        </a>
+        <div id="collapsePersuratan" class="collapse {{ request()->routeIs('surat-masuk.*', 'surat-keluar.*') ? 'show' : '' }}" data-parent="#accordionSidebar">
+            <div class="collapse-inner">
+                <a class="collapse-item {{ request()->routeIs('surat-masuk.*') ? 'active' : '' }}" href="{{ route('surat-masuk.index') }}">Surat Masuk</a>
+                <a class="collapse-item {{ request()->routeIs('surat-keluar.*') ? 'active' : '' }}" href="{{ route('surat-keluar.index') }}">Surat Keluar</a>
+            </div>
+        </div>
+    </li>
+
     <li class="nav-item {{ request()->routeIs('berita.*', 'admin.parenting.*') ? 'active' : '' }}">
         <a class="nav-link {{ request()->routeIs('berita.*', 'admin.parenting.*') ? '' : 'collapsed' }}"
            href="#" data-toggle="collapse" data-target="#collapseKonten"

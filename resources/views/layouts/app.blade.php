@@ -627,6 +627,65 @@
             border-top-color: var(--ra-border);
             margin: 0.35rem 0;
         }
+        /* Modern File Upload Dropzone / Button */
+        .ra-file-upload {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.65rem 0.85rem;
+            border: 1.5px dashed var(--ra-border-strong);
+            border-radius: var(--ra-radius-sm);
+            background-color: #f8fafc;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+            min-height: 54px;
+            margin: 0;
+        }
+        .ra-file-upload:hover {
+            border-color: var(--ra-green);
+            background-color: var(--ra-green-soft);
+        }
+        .ra-file-upload input[type="file"] {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .ra-file-upload-btn {
+            background-color: var(--ra-green);
+            color: #ffffff;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 0.42rem 0.85rem;
+            border-radius: 6px;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            flex-shrink: 0;
+        }
+        .ra-file-upload:hover .ra-file-upload-btn {
+            background-color: var(--ra-green-deep);
+        }
+        .ra-file-upload-meta {
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+        .ra-file-upload-name {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--ra-heading);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .ra-file-upload-hint {
+            font-size: 0.74rem;
+            color: var(--ra-muted);
+        }
         main .badge {
             border-radius: 6px;
             font-weight: 600;
@@ -928,6 +987,18 @@
     <script src="{{ asset('sbadmin/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('sbadmin/vendor/jquery-easing/jquery.easing.min.js') }}"></script>
     <script src="{{ asset('sbadmin/js/sb-admin-2.min.js') }}"></script>
+    <script>
+        // Nonaktifkan handler resize bawaan SB Admin 2 yang otomatis menambahkan
+        // class `sidebar-toggled` saat lebar layar < 480px (penyebab sidebar
+        // muncul sendiri ketika keyboard virtual HP terbuka saat mengisi form).
+        if (typeof $ !== 'undefined') {
+            $(window).off('resize');
+            if (window.innerWidth < 768) {
+                $('body').removeClass('sidebar-toggled');
+                $('.sidebar').removeClass('toggled');
+            }
+        }
+    </script>
     <script src="{{ asset('js/modern-select.js') }}" defer></script>
     <script>
         if (typeof $ !== 'undefined') {
@@ -960,6 +1031,26 @@
                 if (window.innerWidth >= 768 && $('body').hasClass('sidebar-toggled')) {
                     $('body').removeClass('sidebar-toggled');
                     $('.sidebar').removeClass('toggled');
+                }
+            });
+
+            // Live filename & size preview for .ra-file-upload inputs
+            $(document).on('change', '.ra-file-upload input[type="file"]', function() {
+                var $wrap = $(this).closest('.ra-file-upload');
+                var file = this.files && this.files[0];
+                if (file) {
+                    var sizeText = file.size >= 1048576
+                        ? (file.size / 1048576).toFixed(2) + ' MB'
+                        : Math.max(1, Math.round(file.size / 1024)) + ' KB';
+                    $wrap.find('.ra-file-upload-name').text(file.name);
+                    $wrap.find('.ra-file-upload-hint').text('Ukuran: ' + sizeText + ' • Siap diunggah');
+                    $wrap.css({ 'border-color': '#1b6e42', 'background-color': '#eef7f1' });
+                } else {
+                    var defaultName = $wrap.data('default-name') || 'Belum ada file dipilih';
+                    var defaultHint = $wrap.data('default-hint') || 'Format: JPG, PNG, WEBP, atau PDF (maks. 10 MB)';
+                    $wrap.find('.ra-file-upload-name').text(defaultName);
+                    $wrap.find('.ra-file-upload-hint').text(defaultHint);
+                    $wrap.css({ 'border-color': '', 'background-color': '' });
                 }
             });
         }
